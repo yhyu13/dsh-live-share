@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780" role="img" aria-labelledby="df-title df-desc">
+  <title id="df-title">dsh-live-share v1.0.0 — 端到端运行态数据流与安全信任边界</title>
+  <desc id="df-desc">展示 Host DSH、HostService（具体网卡 IP、TOFU-TLS/WireGuard、工作区附件代理与上传隔离箱）、ClientBridge（127.0.0.1 指纹锁定与 lastDurableSeq 补洞）和 Guest 纯对话框（零其他插件污染）之间的完整数据流与六条安全红线 INV-1..INV-6。</desc>
+  <defs>
+    <marker id="df-arr-olive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3F6B43"/>
+    </marker>
+    <marker id="df-arr-clay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97757"/>
+    </marker>
+    <marker id="df-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2D5F8B"/>
+    </marker>
+    <marker id="df-arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3D3D3A"/>
+    </marker>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .serif { font-family: ui-serif, Georgia, "Times New Roman", "Microsoft YaHei", serif; }
+      .mono { font-family: ui-monospace, "SF Mono", Consolas, Menlo, "Microsoft YaHei", "PingFang SC", monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1400" height="780" fill="#FAF9F5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="mono" font-size="11" letter-spacing="1.4" fill="#87867F">DSH-LIVE-SHARE V1.0.0 · RUNTIME DATA FLOW &amp; TRUST BOUNDARIES</text>
+  <text x="32" y="70" class="serif" font-size="25" font-weight="600" fill="#141413">端到端运行态数据流与信任边界（Host ↔ TOFU-TLS/WireGuard ↔ Guest）</text>
+  <rect x="1032" y="28" width="336" height="44" rx="10" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1.5"/>
+  <text x="1048" y="47" class="mono" font-size="11.5" font-weight="700" fill="#141413">6 HARD INVARIANTS · FR-01..FR-10</text>
+  <text x="1048" y="63" class="sans" font-size="11" fill="#5C5B55">零第三方公共中继 · 纯 Node 22 ESM · 零三方 npm</text>
+  <line x1="32" y1="88" x2="1368" y2="88" stroke="#E3DACC" stroke-width="1.5"/>
+
+  <!-- ==================== ZONE 1: HOST PC ==================== -->
+  <rect x="32" y="104" width="570" height="600" rx="16" fill="#FFFFFF" stroke="#3F6B43" stroke-width="2"/>
+  <rect x="32" y="104" width="570" height="38" rx="16" fill="#EEF5EE"/>
+  <rect x="32" y="128" width="570" height="14" fill="#EEF5EE"/>
+  <line x1="32" y1="142" x2="602" y2="142" stroke="#C6DCC8" stroke-width="1"/>
+  <text x="48" y="128" class="mono" font-size="12" font-weight="700" fill="#2D5331">HOST PC · 发起者 · 唯一权威写者与执行面 [INV-1]</text>
+
+  <!-- Host Sub 1: Host DSH Core -->
+  <rect x="48" y="156" width="256" height="162" rx="10" fill="#FAF9F5" stroke="#C6DCC8" stroke-width="1.4"/>
+  <text x="60" y="176" class="mono" font-size="11" font-weight="700" fill="#2D5331">Host DSH Runtime</text>
+  <text x="60" y="196" class="sans" font-size="11" fill="#141413">· dsh-session（单调写 seq &gt;= 1）</text>
+  <text x="60" y="215" class="sans" font-size="11" fill="#141413">· dsh-api-session-controller</text>
+  <text x="60" y="234" class="sans" font-size="11" fill="#141413">· dsh-agent + 可选 dsh-agentos</text>
+  <text x="60" y="256" class="sans" font-size="10.5" fill="#5C5B55">G3=A 同等执行权限（读写/Shell）</text>
+  <text x="60" y="274" class="sans" font-size="10.5" fill="#5C5B55">G5=B 原生打断透传不自造队列</text>
+  <text x="60" y="294" class="mono" font-size="10" fill="#3F6B43">原样透传 TOOL_OUTCOME_UNKNOWN</text>
+
+  <!-- Host Sub 2: Host Control Bar -->
+  <rect x="320" y="156" width="266" height="162" rx="10" fill="#FAF9F5" stroke="#F0CFC1" stroke-width="1.4"/>
+  <text x="332" y="176" class="mono" font-size="11" font-weight="700" fill="#9E482C">Host Control Bar · [INV-3 / FR-09]</text>
+  <text x="332" y="196" class="sans" font-size="11" fill="#141413">· 绑定具体网卡 IP（严禁 0.0.0.0 / ::）</text>
+  <text x="332" y="215" class="sans" font-size="11" fill="#141413">· 一键生成 dshls://v1/... 配对串</text>
+  <text x="332" y="234" class="sans" font-size="11" fill="#B04A3F" font-weight="600">· 常驻警示：「同等权限已连入」</text>
+  <rect x="332" y="248" width="242" height="58" rx="7" fill="#FBEFEE" stroke="#E4B8B2" stroke-width="1"/>
+  <text x="342" y="266" class="mono" font-size="10" font-weight="700" fill="#8C352C">AtomicKillSwitch（四步 &lt;= 1s）：</text>
+  <text x="342" y="282" class="sans" font-size="10.5" fill="#3D3D3A">1.吊销落盘 → 2.socket.destroy()</text>
+  <text x="342" y="298" class="sans" font-size="10.5" fill="#3D3D3A">3.拒新握手 401 → 4.元数据审计</text>
+
+  <!-- Internal vertical connectors inside Host -->
+  <path d="M 176 318 L 176 346" fill="none" stroke="#3D3D3A" stroke-width="1.6" marker-start="url(#df-arr-dark)" marker-end="url(#df-arr-dark)"/>
+  <path d="M 452 318 L 452 346" fill="none" stroke="#D97757" stroke-width="1.6" marker-start="url(#df-arr-clay)" marker-end="url(#df-arr-clay)"/>
+
+  <!-- Host Sub 3: HostService Core -->
+  <rect x="48" y="348" width="538" height="130" rx="10" fill="#EDF3F8" stroke="#2D5F8B" stroke-width="1.6"/>
+  <text x="60" y="368" class="mono" font-size="11.5" font-weight="700" fill="#21496B">LiveShareHostService (src/host-service.js) · 协议与加密引擎</text>
+  <line x1="316" y1="378" x2="316" y2="468" stroke="#C5D8E8" stroke-width="1.2"/>
+
+  <text x="60" y="390" class="mono" font-size="10.5" font-weight="700" fill="#141413">TOFU-TLS &amp; Pairing (security.js)</text>
+  <text x="60" y="408" class="sans" font-size="10.5" fill="#3D3D3A">· 纯 Node 22 DER X.509 ECDSA P-256</text>
+  <text x="60" y="426" class="sans" font-size="10.5" fill="#3D3D3A">· 256-bit 票据 (120s TTL 单次即废)</text>
+  <text x="60" y="444" class="sans" font-size="10.5" fill="#3D3D3A">· 磁盘仅存 SHA-256 摘要（零明文）</text>
+  <text x="60" y="462" class="mono" font-size="10" fill="#2D5F8B">[INV-6] 常量时间比对 · 拒未配对</text>
+
+  <text x="328" y="390" class="mono" font-size="10.5" font-weight="700" fill="#141413">Protocol &amp; Backpressure (protocol.js)</text>
+  <text x="328" y="408" class="sans" font-size="10.5" fill="#3D3D3A">· RFC 6455 禁 permessage-deflate</text>
+  <text x="328" y="426" class="sans" font-size="10.5" fill="#3D3D3A">· IdempotencyLedger 异步前后双检</text>
+  <text x="328" y="444" class="sans" font-size="10.5" fill="#3D3D3A">· 256 KiB 软丢 live-chunk / 1 MiB 驱逐</text>
+  <text x="328" y="462" class="mono" font-size="10" fill="#2D5F8B">强制写不可伪造 [Host]/[Guest] 来源</text>
+
+  <!-- Internal vertical connectors to Proxy & Quarantine -->
+  <path d="M 176 478 L 176 504" fill="none" stroke="#2D5F8B" stroke-width="1.6" marker-start="url(#df-arr-blue)" marker-end="url(#df-arr-blue)"/>
+  <path d="M 452 478 L 452 504" fill="none" stroke="#2D5F8B" stroke-width="1.6" marker-start="url(#df-arr-blue)" marker-end="url(#df-arr-blue)"/>
+
+  <!-- Host Sub 4: Workspace Attachment Proxy -->
+  <rect x="48" y="506" width="260" height="182" rx="10" fill="#FAF9F5" stroke="#2D5F8B" stroke-width="1.4"/>
+  <text x="60" y="526" class="mono" font-size="10.5" font-weight="700" fill="#21496B">Workspace Attachment Proxy</text>
+  <text x="60" y="542" class="mono" font-size="9.5" fill="#5C5B55">src/attachment-proxy.js [INV-5 · FR-06]</text>
+  <text x="60" y="564" class="sans" font-size="10.5" fill="#141413">· 严锁当前共享 workspaceId</text>
+  <text x="60" y="583" class="sans" font-size="10.5" fill="#141413">· 禁透传原生 /api/file 全局接口</text>
+  <text x="60" y="602" class="sans" font-size="10.5" fill="#B04A3F">· 外区附件 ID → 403 拒绝</text>
+  <text x="60" y="621" class="sans" font-size="10.5" fill="#3D3D3A">· 响应头：private, no-store</text>
+  <text x="60" y="640" class="sans" font-size="10.5" fill="#3D3D3A">· 强制 X-Content-Type-Options: nosniff</text>
+  <text x="60" y="660" class="sans" font-size="10.5" fill="#3D3D3A">· 裁剪 host.home 与越界 parentId</text>
+  <text x="60" y="678" class="mono" font-size="9.5" fill="#3F6B43">✓ 堵死 FC-02 全库越权泄露</text>
+
+  <!-- Host Sub 5: Upload Quarantine -->
+  <rect x="322" y="506" width="264" height="182" rx="10" fill="#FAF9F5" stroke="#D97757" stroke-width="1.4"/>
+  <text x="334" y="526" class="mono" font-size="10.5" font-weight="700" fill="#9E482C">Upload Quarantine (7 防线)</text>
+  <text x="334" y="542" class="mono" font-size="9.5" fill="#5C5B55">src/upload-quarantine.js [INV-4 · G6=C]</text>
+  <text x="334" y="564" class="sans" font-size="10.5" fill="#141413">· 拒 ../、空字节、CON.txt 保留名</text>
+  <text x="334" y="583" class="sans" font-size="10.5" fill="#141413">· lstat+realpath 禁 symlink/junction</text>
+  <text x="334" y="602" class="sans" font-size="10.5" fill="#141413">· 20 MB 原子 .part (0o600) + 魔数校验</text>
+  <text x="334" y="621" class="sans" font-size="10.5" fill="#B04A3F">· IHDR/SOF 像素头防炸弹 (≤25M px)</text>
+  <text x="334" y="640" class="sans" font-size="10.5" fill="#B04A3F">· 拒同源可执行 SVG / HTML 脚本</text>
+  <rect x="334" y="650" width="240" height="28" rx="6" fill="#EEF5EE" stroke="#C6DCC8" stroke-width="1"/>
+  <text x="342" y="668" class="mono" font-size="9.5" font-weight="700" fill="#2D5331">落盘: &lt;ws&gt;/.dsh-live-inbox/&lt;sid&gt;/</text>
+
+  <!-- ==================== ZONE 2: TRUST CORRIDOR ==================== -->
+  <rect x="618" y="104" width="212" height="600" rx="16" fill="#EDF3F8" stroke="#2D5F8B" stroke-width="1.8" stroke-dasharray="7 4"/>
+  <text x="724" y="128" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#21496B">ENCRYPTED TUNNEL</text>
+  <text x="724" y="145" text-anchor="middle" class="sans" font-size="10.5" fill="#2D5F8B">零第三方公共中继 (G1=A)</text>
+
+  <!-- Transport Card 1 -->
+  <rect x="632" y="160" width="184" height="82" rx="9" fill="#FFFFFF" stroke="#C5D8E8" stroke-width="1.2"/>
+  <text x="642" y="179" class="mono" font-size="10.5" font-weight="700" fill="#141413">LAN 直连 · TOFU-TLS</text>
+  <text x="642" y="198" class="sans" font-size="10.5" fill="#5C5B55">具体网卡 IP（192.168.1.80）</text>
+  <text x="642" y="216" class="sans" font-size="10.5" fill="#5C5B55">指纹锁定 · 零证书红屏</text>
+  <text x="642" y="233" class="mono" font-size="9.5" fill="#3F6B43">HTTPS + WSS 全程加密</text>
+
+  <!-- Transport Card 2 -->
+  <rect x="632" y="254" width="184" height="82" rx="9" fill="#FFFFFF" stroke="#C5D8E8" stroke-width="1.2"/>
+  <text x="642" y="273" class="mono" font-size="10.5" font-weight="700" fill="#141413">跨公网 · WireGuard</text>
+  <text x="642" y="292" class="sans" font-size="10.5" fill="#5C5B55">Tailscale / ZeroTier 直连</text>
+  <text x="642" y="310" class="mono" font-size="10" fill="#2D5F8B">100.64.0.0/10 有效网段</text>
+  <text x="642" y="327" class="sans" font-size="10" fill="#B04A3F">排除 169.254.x.x APIPA</text>
+
+  <!-- Cross-Boundary Traffic Arrows -->
+  <!-- Arrow 1: Host -> Guest (WSS push) -->
+  <path d="M 594 374 L 852 374" fill="none" stroke="#3F6B43" stroke-width="2.4" marker-end="url(#df-arr-olive)"/>
+  <rect x="632" y="352" width="184" height="44" rx="6" fill="#EEF5EE" stroke="#3F6B43" stroke-width="1"/>
+  <text x="724" y="369" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#2D5331">Host → Guest (WSS)</text>
+  <text x="724" y="386" text-anchor="middle" class="mono" font-size="9" fill="#3D3D3A">ready / event(seq) / live-chunk</text>
+
+  <!-- Arrow 2: Guest -> Host (HTTPS write/upload) -->
+  <path d="M 852 436 L 594 436" fill="none" stroke="#D97757" stroke-width="2.4" marker-end="url(#df-arr-clay)"/>
+  <rect x="632" y="414" width="184" height="44" rx="6" fill="#FDF1EC" stroke="#D97757" stroke-width="1"/>
+  <text x="724" y="431" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#9E482C">Guest → Host (HTTPS)</text>
+  <text x="724" y="448" text-anchor="middle" class="mono" font-size="9" fill="#3D3D3A">pair / prompt(msgId) / uploads</text>
+
+  <!-- Arrow 3: Bidirectional Gap Replay & Ack -->
+  <path d="M 594 498 L 852 498" fill="none" stroke="#2D5F8B" stroke-width="2.2" marker-start="url(#df-arr-blue)" marker-end="url(#df-arr-blue)"/>
+  <rect x="632" y="476" width="184" height="44" rx="6" fill="#FFFFFF" stroke="#2D5F8B" stroke-width="1"/>
+  <text x="724" y="493" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#21496B">Gap Replay &amp; Heartbeat</text>
+  <text x="724" y="510" text-anchor="middle" class="mono" font-size="9" fill="#3D3D3A">afterSeq=lastDurableSeq / ack</text>
+
+  <!-- Wire Auth & Version Contract Box -->
+  <rect x="632" y="542" width="184" height="146" rx="9" fill="#FFFFFF" stroke="#C5D8E8" stroke-width="1.2"/>
+  <text x="642" y="562" class="mono" font-size="10.5" font-weight="700" fill="#21496B">线缆安全契约 [FR-10]</text>
+  <text x="642" y="582" class="mono" font-size="9.5" fill="#141413">PROTOCOL_VERSION = 1</text>
+  <text x="642" y="599" class="sans" font-size="10" fill="#5C5B55">版本不兼容立即 426 拒连</text>
+  <text x="642" y="620" class="mono" font-size="9.5" fill="#141413">Bearer &lt;deviceToken&gt;</text>
+  <text x="642" y="637" class="sans" font-size="10" fill="#B04A3F">严禁 ?token= 查询串 (400)</text>
+  <text x="642" y="657" class="sans" font-size="10" fill="#B04A3F">未配对第三设备 100% 401</text>
+  <text x="642" y="675" class="mono" font-size="9.5" fill="#3F6B43">MITM 0 凭据外泄</text>
+
+  <!-- ==================== ZONE 3: GUEST PC ==================== -->
+  <rect x="846" y="104" width="522" height="600" rx="16" fill="#FFFFFF" stroke="#D97757" stroke-width="2"/>
+  <rect x="846" y="104" width="522" height="38" rx="16" fill="#FDF1EC"/>
+  <rect x="846" y="128" width="522" height="14" fill="#FDF1EC"/>
+  <line x1="846" y1="142" x2="1368" y2="142" stroke="#F0CFC1" stroke-width="1"/>
+  <text x="862" y="128" class="mono" font-size="12" font-weight="700" fill="#9E482C">GUEST PC · 仅运行 dsh-live-share Client [INV-2 · G2=B]</text>
+
+  <!-- Guest Sub 1: ClientBridge -->
+  <rect x="862" y="156" width="220" height="338" rx="10" fill="#FAF9F5" stroke="#2D5F8B" stroke-width="1.5"/>
+  <text x="874" y="176" class="mono" font-size="11" font-weight="700" fill="#21496B">LiveShareClientBridge</text>
+  <text x="874" y="192" class="mono" font-size="9.5" fill="#5C5B55">src/client-bridge.js</text>
+
+  <rect x="874" y="202" width="196" height="58" rx="7" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1"/>
+  <text x="882" y="219" class="mono" font-size="10" font-weight="700" fill="#141413">127.0.0.1 回环限定</text>
+  <text x="882" y="236" class="sans" font-size="10" fill="#5C5B55">强制校验 Host/Origin 头</text>
+  <text x="882" y="251" class="sans" font-size="10" fill="#5C5B55">阻断 DNS Rebinding (403)</text>
+
+  <rect x="874" y="268" width="196" height="76" rx="7" fill="#EEF5EE" stroke="#C6DCC8" stroke-width="1"/>
+  <text x="882" y="285" class="mono" font-size="10" font-weight="700" fill="#2D5331">Pinned TLS Fingerprint</text>
+  <text x="882" y="302" class="sans" font-size="10" fill="#3D3D3A">TLS 握手校验 fingerprint256</text>
+  <text x="882" y="318" class="sans" font-size="10" fill="#3D3D3A">不匹配抛 TLS_FINGERPRINT_</text>
+  <text x="882" y="334" class="mono" font-size="9.5" fill="#B04A3F">MISMATCH 立即销毁套接字</text>
+
+  <rect x="874" y="352" width="196" height="132" rx="7" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1"/>
+  <text x="882" y="370" class="mono" font-size="9.8" font-weight="700" fill="#21496B">CursorTracker &amp; Reconnect</text>
+  <text x="882" y="388" class="sans" font-size="10.2" fill="#3D3D3A">· 空会话显式游标 -1（防 FC-08）</text>
+  <text x="882" y="406" class="sans" font-size="10.2" fill="#3D3D3A">· 先跟后页 lastDurableSeq 补洞</text>
+  <text x="882" y="424" class="sans" font-size="10.2" fill="#3D3D3A">· 凭据持久化重启无感续连</text>
+  <text x="882" y="442" class="sans" font-size="10.2" fill="#B04A3F">· 遇 401/吊销立即停重连</text>
+  <text x="882" y="466" class="mono" font-size="9" fill="#5C5B55">/local/{pair,sessions,prompt,sse}</text>
+
+  <!-- Loopback arrow between Bridge and UI -->
+  <path d="M 1084 322 L 1146 322" fill="none" stroke="#D97757" stroke-width="2.2" marker-start="url(#df-arr-clay)" marker-end="url(#df-arr-clay)"/>
+  <text x="1115" y="308" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#9E482C">127.0.0.1</text>
+  <text x="1115" y="340" text-anchor="middle" class="mono" font-size="8.8" fill="#5C5B55">HTTP+SSE</text>
+
+  <!-- Guest Sub 2: Guest Dialog UI -->
+  <rect x="1148" y="156" width="204" height="338" rx="10" fill="#FAF9F5" stroke="#D97757" stroke-width="1.5"/>
+  <text x="1160" y="176" class="mono" font-size="11" font-weight="700" fill="#9E482C">Guest Pure Dialog UI</text>
+  <text x="1160" y="192" class="mono" font-size="9.5" fill="#5C5B55">lib/client.js + dialog-html.js</text>
+
+  <rect x="1160" y="202" width="180" height="74" rx="7" fill="#FDF1EC" stroke="#F0CFC1" stroke-width="1"/>
+  <text x="1168" y="219" class="mono" font-size="9.5" font-weight="700" fill="#9E482C">最小 Cordis 注入集合：</text>
+  <text x="1168" y="236" class="mono" font-size="9.5" fill="#141413">['slots',</text>
+  <text x="1168" y="251" class="mono" font-size="9.5" fill="#141413"> 'sidebarRightTabs',</text>
+  <text x="1168" y="266" class="mono" font-size="9.5" fill="#141413"> 'sidebarRight']</text>
+
+  <rect x="1160" y="286" width="180" height="198" rx="7" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1"/>
+  <text x="1168" y="305" class="sans" font-size="10.5" font-weight="700" fill="#141413">隔离 iframe 纯对话框</text>
+  <text x="1168" y="325" class="sans" font-size="10.2" fill="#3D3D3A">· 粘贴配对串一次即连</text>
+  <text x="1168" y="344" class="sans" font-size="10.2" fill="#3D3D3A">· 当前区全量历史+新建</text>
+  <text x="1168" y="363" class="sans" font-size="10.2" fill="#3D3D3A">· [Host]/[Guest] 来源徽章</text>
+  <text x="1168" y="382" class="sans" font-size="10.2" fill="#3D3D3A">· 文本 + 粘贴截图 + 传文件</text>
+  <text x="1168" y="401" class="sans" font-size="10.2" fill="#3D3D3A">· 流式打字 + 打断按钮</text>
+  <text x="1168" y="420" class="sans" font-size="10.2" fill="#3D3D3A">· 离线自包含（0 外链 CDN）</text>
+  <text x="1168" y="446" class="mono" font-size="9.2" fill="#3F6B43">390px 移动端 0px 溢出</text>
+  <text x="1168" y="466" class="mono" font-size="9.2" fill="#2D5F8B">无本地写盘 · 无 CRDT 合并</text>
+
+  <!-- Guest Sub 3: Zero Other-Plugins Hard Isolation Zone -->
+  <rect x="862" y="512" width="490" height="176" rx="12" fill="#FBEFEE" stroke="#B04A3F" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="878" y="538" class="mono" font-size="11.5" font-weight="700" fill="#8C352C">✕ 结构级阻断区 · GUEST 零其他插件污染 [INV-2 · AC-01]</text>
+  <text x="878" y="558" class="sans" font-size="10.5" fill="#5C5B55">不注入 sessions / conversation / agents / tools；对话与文件流绕开以下模块：</text>
+
+  <rect x="878" y="572" width="146" height="58" rx="8" fill="#FFFFFF" stroke="#E4B8B2" stroke-width="1.2"/>
+  <text x="951" y="596" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#B04A3F">✕ Guest dsh-agent</text>
+  <text x="951" y="616" text-anchor="middle" class="sans" font-size="10" fill="#5C5B55">触发次数 === 0</text>
+
+  <rect x="1034" y="572" width="150" height="58" rx="8" fill="#FFFFFF" stroke="#E4B8B2" stroke-width="1.2"/>
+  <text x="1109" y="596" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#B04A3F">✕ Guest Workspace</text>
+  <text x="1109" y="616" text-anchor="middle" class="sans" font-size="10" fill="#5C5B55">本地读写 === 0</text>
+
+  <rect x="1194" y="572" width="144" height="58" rx="8" fill="#FFFFFF" stroke="#E4B8B2" stroke-width="1.2"/>
+  <text x="1266" y="596" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#B04A3F">✕ 其他本地插件/MCP</text>
+  <text x="1266" y="616" text-anchor="middle" class="sans" font-size="10" fill="#5C5B55">钩子触发 === 0</text>
+
+  <text x="878" y="662" class="mono" font-size="10" font-weight="600" fill="#2D5331">✓ 已由 test/cordis-plugin.test.mjs &amp; test/e2e-two-peer.test.mjs 陷阱断言通过（本机层）</text>
+
+  <!-- Footer Legend Strip -->
+  <rect x="32" y="720" width="1336" height="44" rx="10" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1.2"/>
+  <text x="48" y="746" class="mono" font-size="10.5" font-weight="700" fill="#3F6B43">[INV-1] Host 单一写入</text>
+  <text x="234" y="746" class="mono" font-size="10.5" font-weight="700" fill="#B04A3F">[INV-2] Guest 零他插件</text>
+  <text x="434" y="746" class="mono" font-size="10.5" font-weight="700" fill="#D97757">[INV-3] 急停杀存量 WS</text>
+  <text x="634" y="746" class="mono" font-size="10.5" font-weight="700" fill="#9E482C">[INV-4] 上传 7 防线落盘</text>
+  <text x="844" y="746" class="mono" font-size="10.5" font-weight="700" fill="#2D5F8B">[INV-5] 附件严限当前区</text>
+  <text x="1054" y="746" class="mono" font-size="10.5" font-weight="700" fill="#141413">[INV-6] 禁明文与通配绑定</text>
+  <text x="1352" y="746" text-anchor="end" class="mono" font-size="10" fill="#87867F">PRD §5 · SPEC §2.2</text>
+</svg>

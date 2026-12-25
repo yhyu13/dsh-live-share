@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dsh-live-share v1.0.0 — 离线验收与架构 Workbench</title>
+<style>
+:root {
+  --ivory: #FAF9F5;
+  --paper: #FFFFFF;
+  --surface: #F0EEE6;
+  --oat: #E3DACC;
+  --ink: #141413;
+  --ink-2: #3D3D3A;
+  --muted: #6C6B65;
+  --border: #D1CFC5;
+  --border-soft: #E6E3DA;
+
+  --clay: #D97757;
+  --clay-ink: #9E482C;
+  --clay-bg: #FDF1EC;
+  --clay-bd: #F0CFC1;
+
+  --olive: #3F6B43;
+  --olive-ink: #2D5331;
+  --olive-bg: #EEF5EE;
+  --olive-bd: #C6DCC8;
+
+  --blue: #2D5F8B;
+  --blue-ink: #21496B;
+  --blue-bg: #EDF3F8;
+  --blue-bd: #C5D8E8;
+
+  --rust: #B04A3F;
+  --rust-ink: #8C352C;
+  --rust-bg: #FBEFEE;
+  --rust-bd: #E4B8B2;
+
+  --amber: #A66E17;
+  --amber-bg: #FBF4E4;
+  --amber-bd: #E8D2A2;
+
+  --shadow: 0 2px 10px rgba(20, 20, 19, 0.04);
+  --shadow-lg: 0 8px 26px rgba(20, 20, 19, 0.08);
+  --serif: ui-serif, Georgia, "Times New Roman", "Songti SC", "Microsoft YaHei", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, Menlo, Monaco, "Microsoft YaHei", "PingFang SC", monospace;
+}
+
+html[data-theme="dark"] {
+  --ivory: #161513;
+  --paper: #201F1C;
+  --surface: #282622;
+  --oat: #38342D;
+  --ink: #F4F2EC;
+  --ink-2: #D5D2C8;
+  --muted: #A3A096;
+  --border: #3E3B35;
+  --border-soft: #302E29;
+
+  --clay: #E68868;
+  --clay-ink: #F4AD94;
+  --clay-bg: #35231C;
+  --clay-bd: #6A3D2D;
+
+  --olive: #68A86E;
+  --olive-ink: #9AD29F;
+  --olive-bg: #1D2E1F;
+  --olive-bd: #3A5E3E;
+
+  --blue: #6EA5D4;
+  --blue-ink: #A3CBEB;
+  --blue-bg: #1B2834;
+  --blue-bd: #355470;
+
+  --rust: #E07267;
+  --rust-ink: #F3A69E;
+  --rust-bg: #351E1C;
+  --rust-bd: #6E3934;
+
+  --amber: #E2A94B;
+  --amber-bg: #322816;
+  --amber-bd: #695228;
+
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.36);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* ---------- Top Navigation ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+}
+.topbar-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--clay);
+  flex-shrink: 0;
+}
+.brand-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.brand-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nav-links a {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.nav-links a:hover {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+.theme-btn {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.theme-btn:hover { border-color: var(--clay); color: var(--clay-ink); }
+
+/* ---------- Page Container ---------- */
+.page {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 20px 88px;
+}
+
+/* ---------- Hero / Editorial Header ---------- */
+.hero {
+  margin-bottom: 28px;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(26px, 3.6vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+h1 em {
+  font-style: italic;
+  color: var(--clay);
+}
+.hero-sub {
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 860px;
+  margin: 0 0 18px;
+}
+.northstar-box {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--clay);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.northstar-box .ns-k {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clay-ink);
+  margin-bottom: 4px;
+}
+.northstar-box .ns-v {
+  font-size: 14px;
+  color: var(--ink);
+}
+.ns-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ---------- Badges / Pills ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.pill.olive { background: var(--olive-bg); border-color: var(--olive-bd); color: var(--olive-ink); }
+.pill.clay { background: var(--clay-bg); border-color: var(--clay-bd); color: var(--clay-ink); }
+.pill.blue { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue-ink); }
+.pill.rust { background: var(--rust-bg); border-color: var(--rust-bd); color: var(--rust-ink); }
+.pill.amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+
+/* ---------- Section Shell ---------- */
+.panel {
+  margin-top: 34px;
+  scroll-margin-top: 66px;
+}
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--border-soft);
+  margin-bottom: 16px;
+}
+.panel-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sec-num {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--oat);
+  color: var(--ink);
+  padding: 2px 8px;
+  border-radius: 7px;
+}
+.panel h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(20px, 2.5vw, 25px);
+  margin: 0;
+  color: var(--ink);
+}
+.panel-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+/* ---------- Cards & Grids ---------- */
+.card {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.kpi-card {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.kpi-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kpi-num {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink);
+}
+.kpi-num.olive { color: var(--olive); }
+.kpi-num.blue { color: var(--blue); }
+.kpi-num.rust { color: var(--rust); }
+.kpi-delta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.kpi-bar-svg { width: 100%; height: 22px; display: block; }
+.kpi-foot { font-size: 12.5px; color: var(--muted); }
+
+.proof-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.mini-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.mini-stat .ms-k {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.mini-stat .ms-v {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 3px;
+}
+.mini-stat .ms-s {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ---------- Panel 2: Progress & Waffle ---------- */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.tab-btn {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 140ms ease;
+}
+.tab-btn:hover { border-color: var(--clay); color: var(--ink); }
+.tab-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ivory);
+}
+.tab-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.stacked-wrap {
+  margin-bottom: 18px;
+}
+.stacked-svg { width: 100%; height: 54px; display: block; }
+.stacked-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.lg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(0,0,0,0.18);
+  flex-shrink: 0;
+}
+
+.progress-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+.waffle-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.waffle-cell {
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  padding: 11px 10px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 120ms ease, border-color 120ms ease, opacity 140ms ease;
+  color: var(--ink);
+  min-width: 0;
+}
+.waffle-cell:hover { transform: translateY(-1px); border-color: var(--clay); }
+.waffle-cell.selected {
+  outline: 2.5px solid var(--clay);
+  outline-offset: 1px;
+}
+.waffle-cell.dimmed { opacity: 0.28; }
+.waffle-cell.st-done { background: var(--olive-bg); border-color: var(--olive-bd); }
+.waffle-cell.st-active { background: var(--clay-bg); border-color: var(--clay-bd); }
+.waffle-cell.st-phaseA { background: var(--blue-bg); border-color: var(--blue-bd); }
+.waffle-cell.st-pending { background: var(--rust-bg); border-color: var(--rust-bd); border-style: dashed; }
+
+.wc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.wc-id { font-family: var(--mono); font-size: 12px; font-weight: 700; }
+.wc-icon { font-family: var(--mono); font-size: 11px; }
+.wc-title { font-size: 12px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.wc-meta { font-family: var(--mono); font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
+
+.inspector {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.inspector h3 {
+  font-family: var(--serif);
+  font-size: 19px;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.kv-list {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 7px 10px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+.kv-k {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.kv-v {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.code-chip {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 6px;
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.bq-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.bq-card {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 14px;
+  min-width: 0;
+}
+.bq-card h4 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bq-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.bq-list li { margin-bottom: 6px; overflow-wrap: anywhere; }
+
+/* ---------- Panel 3 & 4: Interactive SVG Diagrams ---------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.chip-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip-btn {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all 130ms ease;
+}
+.chip-btn:hover { border-color: var(--clay); color: var(--ink); }
+.chip-btn.active {
+  background: var(--clay);
+  border-color: var(--clay);
+  color: #FFFFFF;
+}
+.chip-btn.blue-active.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #FFFFFF;
+}
+
+.svg-stage {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  overflow-x: auto;
+  max-width: 100%;
+  box-shadow: var(--shadow);
+}
+.svg-stage svg {
+  display: block;
+  width: 100%;
+  min-width: 780px;
+  height: auto;
+}
+.svg-hint {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Interactive SVG classes */
+.svg-node { cursor: pointer; transition: opacity 160ms ease, filter 160ms ease; }
+.svg-node:hover .node-box { stroke-width: 2.8; }
+.svg-node.is-dimmed { opacity: 0.25; }
+.svg-node.is-active .node-box { stroke: var(--clay) !important; stroke-width: 3; }
+.svg-node.is-related .node-box { stroke-width: 2.6; }
+.svg-edge { transition: opacity 160ms ease, stroke-width 160ms ease; }
+.svg-edge.is-dimmed { opacity: 0.16; }
+.svg-edge.is-related { stroke-width: 3; }
+
+.arch-box { cursor: pointer; transition: opacity 150ms ease; }
+.arch-box.is-dimmed { opacity: 0.28; }
+.arch-box.is-hi rect.hi-frame { stroke: var(--clay) !important; stroke-width: 3; }
+
+.detail-banner {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.detail-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.detail-banner h3 {
+  font-family: var(--serif);
+  font-size: 18px;
+  margin: 0;
+  color: var(--ink);
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.detail-col {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.detail-col .dc-k {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* ---------- Panel 5: 3-Council ---------- */
+.council-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.seat-card {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.seat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.seat-model {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 2px 0 0;
+}
+.seat-role {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.seat-scope {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.seat-files {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface);
+  padding: 7px 9px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.convergence-box {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 16px 18px;
+}
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+table.clean-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 580px;
+}
+table.clean-table th, table.clean-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+table.clean-table th {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface);
+}
+table.clean-table tr:last-child td { border-bottom: none; }
+
+/* ---------- Panel 6: Proof & Deliverables ---------- */
+.suites-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.suite-card {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.suite-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.suite-name {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.suite-cmd {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  padding: 6px 9px;
+  color: var(--ink-2);
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.suite-ev {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.hub-group {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 15px 16px;
+  min-width: 0;
+}
+.hub-group h3 {
+  font-family: var(--serif);
+  font-size: 17px;
+  margin: 0 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.file-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.file-links li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+.file-links a {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.file-links a:hover { text-decoration: underline; color: var(--clay-ink); }
+.file-meta {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.cmd-runner {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 16px;
+}
+.cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.cmd-row code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  flex: 1 1 220px;
+}
+.copy-btn {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.copy-btn:hover { border-color: var(--clay); color: var(--clay-ink); }
+
+footer {
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---------- Responsive (Tablet & Mobile 390x844 Zero Overflow) ---------- */
+@media (max-width: 960px) {
+  .kpi-grid, .council-grid, .detail-grid { grid-template-columns: 1fr; }
+  .proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .progress-layout, .suites-grid, .hub-grid, .bq-cards { grid-template-columns: 1fr; }
+  .northstar-box { grid-template-columns: 1fr; }
+  .ns-pills { justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .topbar-inner { padding: 8px 12px; }
+  .nav-links { display: none; }
+  .page { padding: 18px 12px 64px; }
+  .waffle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .proof-strip { grid-template-columns: 1fr; }
+  .kv-list { grid-template-columns: 1fr; gap: 3px; }
+  .kv-k { margin-top: 6px; }
+  .card, .kpi-card, .seat-card, .hub-group { padding: 14px; }
+  .kpi-num { font-size: 28px; }
+  .brand-tag { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">dsh-live-share</span>
+      <span class="brand-tag">v1.0.0 · 离线单文件 Workbench</span>
+    </div>
+    <nav class="nav-links" aria-label="面板导航">
+      <a href="#panel-kpi">1. 北极星与 KPI</a>
+      <a href="#panel-progress">2. 进度矩阵</a>
+      <a href="#panel-dag">3. DAG 与波次</a>
+      <a href="#panel-arch">4. 架构与安全</a>
+      <a href="#panel-council">5. 三模型会审</a>
+      <a href="#panel-proof">6. 实证与交付</a>
+    </nav>
+    <button type="button" class="theme-btn" id="themeToggle" aria-label="切换明暗主题">
+      <span id="themeIcon">◐</span>
+      <span id="themeText">深色模式</span>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <!-- ==================== PANEL 1: NORTH STAR & DUAL COMPLETION KPI ==================== -->
+  <section class="hero panel" id="panel-kpi" style="margin-top:0">
+    <div class="eyebrow">DSH-LIVE-SHARE V1.0.0 · SPECKIT SDD · 零外链离线验收工作台 · FINAL POST-ROUND-2 &amp; REAL-DSH VERIFIED</div>
+    <h1><em>dsh-live-share</em> 端到端交付与双轨验收 Workbench</h1>
+    <p class="hero-sub">
+      独立于 <code>dsh-agentos</code> 的双模式一体 DSH 插件（Host + Client）：绑定具体网卡 IP，经纯 Node 22 TOFU-TLS / WireGuard 实时共享当前 workspace 全量会话，Guest 端在零其他插件污染的纯对话框中以同等权限协作并持久化落盘多模态文件到 Host。
+    </p>
+
+    <div class="northstar-box">
+      <div>
+        <div class="ns-k">NORTH STAR VERDICT · 北极星裁决（锚定 #20 探针 · FROZEN PRD · 3/3 COUNCIL PASS）</div>
+        <div class="ns-v" id="northStarText">
+          保留父工作区兄弟插件的工程治理纪律（零三方运行时依赖、分层实测、阴性自证、不可变版本化交付与本机/物理双机诚实分账），确立已签字冻结的 <code>PRD.md</code>（<code>G0–G8 SIGNED_OFF</code>）为唯一产品北极星；本机 <code>38/38</code> 测试、3/3 异构会审与真机 <code>dsh.cmd 0.3.0-rc.4</code> 实调均已全绿通过。
+        </div>
+      </div>
+      <div class="ns-pills">
+        <span class="pill olive">3/3 异构会审 PASS · 38/38 绿</span>
+        <span class="pill blue">真机 DSH 0.3.0-rc.4 RSI_R4 PASS</span>
+        <span class="pill rust">物理双机 T16b 单列分账</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top:18px" id="kpiGrid">
+      <!-- Populated dynamically from WORKBENCH_DATA -->
+    </div>
+
+    <div class="proof-strip" id="proofStrip">
+      <!-- Populated dynamically from WORKBENCH_DATA -->
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 2: PROGRESS CHARTS & WAFFLE MATRIX ==================== -->
+  <section class="panel" id="panel-progress">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="sec-num">02</span>
+        <h2>任务进度与 <code>T01–T16</code> 双轨矩阵（Done / Todo / Blocking / Questions）</h2>
+      </div>
+      <span class="pill olive" id="progressSummaryPill">15/16 完成 + T16a 就绪 · 0 Open Blocker · 仅 T16b 待物理双机</span>
+    </div>
+    <p class="panel-desc">
+      交付完成度与验收完成度严格分账；点击筛选标签或任意 <code>T01–T16</code> 单元格，查看确切归属文件、<code>FR/AC</code> 映射、验收编号 <code>V01–V16</code> 与本机/真机证据边界。
+    </p>
+
+    <div class="card">
+      <div class="stacked-wrap">
+        <svg id="stackedBarSvg" class="stacked-svg" viewBox="0 0 1000 54" role="img" aria-label="T01到T16状态堆叠条形图"></svg>
+        <div class="stacked-legend" id="stackedLegend"></div>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="任务筛选器" id="progressFilters"></div>
+
+      <div class="progress-layout">
+        <div>
+          <div class="waffle-grid" id="waffleGrid" role="grid" aria-label="T01至T16任务矩阵"></div>
+        </div>
+        <aside class="inspector" id="taskInspector" aria-live="polite"></aside>
+      </div>
+
+      <div class="bq-cards" id="bqCards"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 3: INTERACTIVE DAG & SESSION WAVE DIAGRAM ==================== -->
+  <section class="panel" id="panel-dag">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="sec-num">03</span>
+        <h2>交互式 SpecKit 依赖 DAG 与 Zerg 波次并行编排（<code>S0–S7</code>）</h2>
+      </div>
+      <div class="chip-group">
+        <button type="button" class="chip-btn blue-active active" data-dagview="dag">依赖 DAG 视图</button>
+        <button type="button" class="chip-btn blue-active" data-dagview="waves">波次时间线视图</button>
+      </div>
+    </div>
+    <p class="panel-desc">
+      点击波次按钮或图中任意会话节点（<code>S0–S7</code> / <code>T16a</code> / <code>T16b</code>），高亮其上下游依赖路径并检视归属文件、输入门禁与验收编号。
+    </p>
+
+    <div class="toolbar">
+      <div class="chip-group" id="waveFilters">
+        <button type="button" class="chip-btn active" data-wave="all">全部波次</button>
+        <button type="button" class="chip-btn" data-wave="W1">Wave 1 · 底座核心 (4/4 ✓)</button>
+        <button type="button" class="chip-btn" data-wave="W2">Wave 2 · 审验交付 (4/4 ✓)</button>
+        <button type="button" class="chip-btn" data-wave="W3">Wave 3 · 修复与 R2 收敛 (✓)</button>
+        <button type="button" class="chip-btn" data-wave="FIELD">Field · 物理双机 (⧗)</button>
+      </div>
+      <span class="pill" id="dagActiveLabel">当前聚焦：全部会话（点击节点检查详情）</span>
+    </div>
+
+    <div class="svg-stage" id="dagStage">
+      <!-- Interactive DAG SVG -->
+      <svg id="dagSvg" viewBox="0 0 1160 540" role="img" aria-label="S0到S7交互式依赖有向无环图">
+        <defs>
+          <marker id="w-arr-olive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--olive)"/>
+          </marker>
+          <marker id="w-arr-clay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--clay)"/>
+          </marker>
+          <marker id="w-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--blue)"/>
+          </marker>
+          <marker id="w-arr-rust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--rust)"/>
+          </marker>
+        </defs>
+
+        <!-- Column Headers -->
+        <text x="16" y="22" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--olive)">WAVE 1A</text>
+        <text x="228" y="22" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--olive)">WAVE 1B · 规格与源码</text>
+        <text x="510" y="22" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--clay)">WAVE 2 · 盲审 / 验收 / 交付</text>
+        <text x="794" y="22" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--blue)">WAVE 3 · 收敛</text>
+        <text x="984" y="22" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--rust)">FIELD · 真机</text>
+
+        <!-- Edges -->
+        <g id="dagEdges">
+          <path class="svg-edge" data-from="S0" data-to="S1" d="M 186 250 L 206 250 L 206 102 L 224 102" fill="none" stroke="var(--olive)" stroke-width="1.9" marker-end="url(#w-arr-olive)"/>
+          <path class="svg-edge" data-from="S0" data-to="S2" d="M 186 250 L 224 250" fill="none" stroke="var(--olive)" stroke-width="1.9" marker-end="url(#w-arr-olive)"/>
+          <path class="svg-edge" data-from="S0" data-to="S3" d="M 186 250 L 206 250 L 206 432 L 224 432" fill="none" stroke="var(--olive)" stroke-width="1.9" marker-end="url(#w-arr-olive)"/>
+          <path class="svg-edge" data-from="S2" data-to="S3" d="M 358 340 L 358 364" fill="none" stroke="var(--olive)" stroke-width="1.9" marker-end="url(#w-arr-olive)"/>
+          <path class="svg-edge" data-from="S3" data-to="S2" d="M 314 368 L 314 344" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#w-arr-olive)"/>
+
+          <!-- S1/S2/S3 to S4/S5/S6/S7 -->
+          <path class="svg-edge" data-from="S1" data-to="S4" d="M 446 102 L 478 102 L 478 90 L 506 90" fill="none" stroke="var(--clay)" stroke-width="1.8" marker-end="url(#w-arr-clay)"/>
+          <path class="svg-edge" data-from="S2" data-to="S4" d="M 446 250 L 478 250 L 478 90 L 506 90" fill="none" stroke="var(--clay)" stroke-width="1.6"/>
+          <path class="svg-edge" data-from="S3" data-to="S4" d="M 446 432 L 478 432 L 478 90 L 506 90" fill="none" stroke="var(--clay)" stroke-width="1.6"/>
+          <path class="svg-edge" data-from="S2" data-to="S5" d="M 446 250 L 478 250 L 478 210 L 506 210" fill="none" stroke="var(--clay)" stroke-width="1.8" marker-end="url(#w-arr-clay)"/>
+          <path class="svg-edge" data-from="S3" data-to="S5" d="M 446 432 L 478 432 L 478 210 L 506 210" fill="none" stroke="var(--clay)" stroke-width="1.6"/>
+          <path class="svg-edge" data-from="S1" data-to="S6" d="M 446 102 L 478 102 L 478 330 L 506 330" fill="none" stroke="var(--clay)" stroke-width="1.6" marker-end="url(#w-arr-clay)"/>
+          <path class="svg-edge" data-from="S3" data-to="S6" d="M 446 432 L 478 432 L 478 330 L 506 330" fill="none" stroke="var(--clay)" stroke-width="1.6"/>
+          <path class="svg-edge" data-from="S1" data-to="S7" d="M 446 102 L 478 102 L 478 450 L 506 450" fill="none" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#w-arr-blue)"/>
+          <path class="svg-edge" data-from="S3" data-to="S7" d="M 446 432 L 478 432 L 478 450 L 506 450" fill="none" stroke="var(--blue)" stroke-width="1.6"/>
+
+          <!-- Wave 2 -> Wave 3 -->
+          <path class="svg-edge" data-from="S4" data-to="T16a" d="M 734 90 L 764 90 L 764 264 L 790 264" fill="none" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#w-arr-blue)"/>
+          <path class="svg-edge" data-from="S5" data-to="T16a" d="M 734 210 L 764 210 L 764 264 L 790 264" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+          <path class="svg-edge" data-from="S6" data-to="T16a" d="M 734 330 L 764 330 L 764 264 L 790 264" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+          <path class="svg-edge" data-from="S7" data-to="T16a" d="M 734 450 L 764 450 L 764 264 L 790 264" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+
+          <!-- Wave 3 -> Field -->
+          <path class="svg-edge" data-from="T16a" data-to="T16b" d="M 948 264 L 980 264" fill="none" stroke="var(--rust)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#w-arr-rust)"/>
+        </g>
+
+        <!-- Interactive Nodes -->
+        <g id="dagNodes">
+          <!-- S0 -->
+          <g class="svg-node" data-session="S0" data-wave="W1" tabindex="0" role="button" aria-label="查看 S0 详情">
+            <rect class="node-box" x="16" y="182" width="170" height="136" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="28" y="206" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S0 · scout-repo ✓</text>
+            <text x="28" y="228" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T01 · V01_GIT_NS</text>
+            <text x="28" y="246" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T02 · V02_ENV_PROBE</text>
+            <text x="28" y="272" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">分支 + 本机探针 (#20)</text>
+            <text x="28" y="294" font-family="var(--mono)" font-size="10" fill="var(--rust)">捕获 169.254 APIPA</text>
+          </g>
+
+          <!-- S1 -->
+          <g class="svg-node" data-session="S1" data-wave="W1" tabindex="0" role="button" aria-label="查看 S1 详情">
+            <rect class="node-box" x="228" y="38" width="218" height="128" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="240" y="62" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S1 · spec-architect ✓</text>
+            <text x="240" y="84" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T03 · V03_PROMPT_PRO</text>
+            <text x="240" y="102" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T04 · V04_SPECKIT_SDD</text>
+            <text x="240" y="126" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">SpecKit 5 件套 (46/46 链接)</text>
+            <text x="240" y="148" font-family="var(--mono)" font-size="10" fill="var(--olive-ink)">#21 · 零 BOM / 零断链</text>
+          </g>
+
+          <!-- S2 -->
+          <g class="svg-node" data-session="S2" data-wave="W1" tabindex="0" role="button" aria-label="查看 S2 详情">
+            <rect class="node-box" x="228" y="184" width="218" height="156" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="240" y="208" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S2 · core-proto-sec ✓</text>
+            <text x="240" y="230" font-family="var(--mono)" font-size="10" fill="var(--ink)">T05 · V05_UNIT_PROTO</text>
+            <text x="240" y="248" font-family="var(--mono)" font-size="10" fill="var(--ink)">T06 · V06_UNIT_SEC</text>
+            <text x="240" y="266" font-family="var(--mono)" font-size="10" fill="var(--ink)">T07 · V07_UNIT_UPLOAD</text>
+            <text x="240" y="284" font-family="var(--mono)" font-size="10" fill="var(--ink)">T08 · V08_UNIT_PROXY</text>
+            <text x="240" y="308" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">DER TLS / 7 防线 / 背压</text>
+            <text x="240" y="328" font-family="var(--mono)" font-size="10" fill="var(--olive-ink)">#22 · 20/20 PASS (440ms)</text>
+          </g>
+
+          <!-- S3 -->
+          <g class="svg-node" data-session="S3" data-wave="W1" tabindex="0" role="button" aria-label="查看 S3 详情">
+            <rect class="node-box" x="228" y="368" width="218" height="156" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="240" y="392" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S3 · runtime-host-client ✓</text>
+            <text x="240" y="414" font-family="var(--mono)" font-size="10" fill="var(--ink)">T09 · V09_CORDIS_PKG</text>
+            <text x="240" y="432" font-family="var(--mono)" font-size="10" fill="var(--ink)">T10 · V10_HOST_SVC</text>
+            <text x="240" y="450" font-family="var(--mono)" font-size="10" fill="var(--ink)">T11 · V11_CLIENT_UI</text>
+            <text x="240" y="468" font-family="var(--mono)" font-size="10" fill="var(--ink)">T12 · V12_E2E_LOCAL</text>
+            <text x="240" y="492" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">Host + Bridge + 双 UI + E2E</text>
+            <text x="240" y="512" font-family="var(--mono)" font-size="10" fill="var(--olive-ink)">#23 · 32/32 PASS (3.93s)</text>
+          </g>
+
+          <!-- S4 -->
+          <g class="svg-node" data-session="S4" data-wave="W2" tabindex="0" role="button" aria-label="查看 S4 详情">
+            <rect class="node-box" x="510" y="38" width="224" height="104" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="522" y="62" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S4 · 3-Model Council ✓</text>
+            <text x="522" y="84" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T13 · V13_COUNCIL_GATE</text>
+            <text x="522" y="106" font-family="var(--mono)" font-size="9.5" fill="var(--ink-2)">Opus 5.5 · Sonnet 5.5 · Hydrogen</text>
+            <text x="522" y="128" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">R1 BLOCK×3 → R2 PASS×3 ✓</text>
+          </g>
+
+          <!-- S5 -->
+          <g class="svg-node" data-session="S5" data-wave="W2" tabindex="0" role="button" aria-label="查看 S5 详情">
+            <rect class="node-box" x="510" y="158" width="224" height="104" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="522" y="182" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S5 · verifier (QA) ✓</text>
+            <text x="522" y="204" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T14 · V14_VERIFY_ALL + NEG</text>
+            <text x="522" y="226" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">38/38 + wiki + check + PW UI</text>
+            <text x="522" y="248" font-family="var(--mono)" font-size="10" fill="var(--olive-ink)">--negative EXIT=1 自证通过 ✓</text>
+          </g>
+
+          <!-- S6 -->
+          <g class="svg-node" data-session="S6" data-wave="W2" tabindex="0" role="button" aria-label="查看 S6 详情">
+            <rect class="node-box" x="510" y="278" width="224" height="104" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="522" y="302" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S6 · docs-manuals ✓</text>
+            <text x="522" y="324" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T15a · V15_DELIVERABLES</text>
+            <text x="522" y="346" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">产品/技术手册 + 交接 + 账本</text>
+            <text x="522" y="368" font-family="var(--mono)" font-size="10" fill="var(--olive-ink)">Phase B 终版同步完成 ✓</text>
+          </g>
+
+          <!-- S7 -->
+          <g class="svg-node" data-session="S7" data-wave="W2" tabindex="0" role="button" aria-label="查看 S7 详情">
+            <rect class="node-box" x="510" y="398" width="224" height="104" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="522" y="422" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">S7 · workbench-builder ✓</text>
+            <text x="522" y="444" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T15b · V15_DELIVERABLES</text>
+            <text x="522" y="466" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">离线 Workbench + 3 张 SVG</text>
+            <text x="522" y="488" font-family="var(--mono)" font-size="10" fill="var(--olive-ink)">Phase B R2/RSI 终值已刷新 ✓</text>
+          </g>
+
+          <!-- Wave 3 / T16a -->
+          <g class="svg-node" data-session="T16a" data-wave="W3" tabindex="0" role="button" aria-label="查看 Wave 3 T16a 详情">
+            <rect class="node-box" x="794" y="170" width="154" height="188" rx="11" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+            <text x="806" y="196" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--olive-ink)">Wave 3 · 已收敛 ✓</text>
+            <text x="806" y="218" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">T16a · V16_COMMIT</text>
+            <text x="806" y="242" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">✓ B01–B11 全部归零</text>
+            <text x="806" y="262" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">✓ 真机 DSH RSI PASS</text>
+            <text x="806" y="282" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">✓ 3/3 Council PASS</text>
+            <text x="806" y="302" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">✓ 本地干净提交就绪</text>
+            <text x="806" y="338" font-family="var(--mono)" font-size="9.5" fill="var(--olive-ink)">main 未动 · 禁 push</text>
+          </g>
+
+          <!-- Field / T16b -->
+          <g class="svg-node" data-session="T16b" data-wave="FIELD" tabindex="0" role="button" aria-label="查看物理双机 T16b 详情">
+            <rect class="node-box" x="984" y="170" width="160" height="188" rx="11" fill="var(--rust-bg)" stroke="var(--rust)" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <text x="996" y="196" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--rust-ink)">⧗ FIELD 2-PC</text>
+            <text x="996" y="218" font-family="var(--mono)" font-size="10" fill="var(--ink)">T16b · PHYSICAL_2PC</text>
+            <text x="996" y="242" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">PC-A Host + PC-B</text>
+            <text x="996" y="262" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">LAN + Tailscale</text>
+            <text x="996" y="282" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">AC-01..AC-09 签收</text>
+            <text x="996" y="316" font-family="var(--mono)" font-size="9.5" font-weight="700" fill="var(--rust)">0/9 待现场实测</text>
+            <text x="996" y="338" font-family="var(--sans)" font-size="10" fill="var(--muted)">绝不用本机冒充</text>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Interactive Wave Timeline SVG (toggled via button) -->
+      <svg id="waveSvg" viewBox="0 0 1160 400" style="display:none" role="img" aria-label="Zerg 多智能体波次并行时间线">
+        <text x="16" y="24" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--muted)">PARALLEL WAVE SCHEDULE · MAX CONCURRENCY &lt;= 4 LANES</text>
+        <!-- Wave 1 -->
+        <g class="svg-node" data-wave-band="W1" tabindex="0" role="button">
+          <rect class="node-box" x="16" y="42" width="268" height="330" rx="12" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+          <text x="30" y="68" font-family="var(--mono)" font-size="12" font-weight="700" fill="var(--olive-ink)">WAVE 1 · 底座核心 ✓</text>
+          <rect x="30" y="84" width="240" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="40" y="106" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">S0 scout-repo [T01–T02]</text>
+          <text x="40" y="126" font-family="var(--sans)" font-size="11" fill="var(--muted)">分支/探针/APIPA 捕获 (#20)</text>
+          <rect x="30" y="152" width="240" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="40" y="174" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">S1 spec-architect [T03–T04]</text>
+          <text x="40" y="194" font-family="var(--sans)" font-size="11" fill="var(--muted)">SpecKit 5 件套 46/46 链接 (#21)</text>
+          <rect x="30" y="220" width="240" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="40" y="242" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">S2 core-proto-sec [T05–T08]</text>
+          <text x="40" y="262" font-family="var(--sans)" font-size="11" fill="var(--muted)">4 核心模块 20/20 单测 (#22)</text>
+          <rect x="30" y="288" width="240" height="66" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="40" y="310" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">S3 runtime-host-client [T09–12]</text>
+          <text x="40" y="330" font-family="var(--sans)" font-size="11" fill="var(--muted)">11 文件 + 32/32 E2E 全绿 (#23)</text>
+        </g>
+
+        <!-- Wave 2 -->
+        <g class="svg-node" data-wave-band="W2" tabindex="0" role="button">
+          <rect class="node-box" x="304" y="42" width="286" height="330" rx="12" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+          <text x="318" y="68" font-family="var(--mono)" font-size="12" font-weight="700" fill="var(--olive-ink)">WAVE 2 · 审验交付 ✓</text>
+          <rect x="318" y="84" width="258" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="328" y="106" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">S4 3-Model Council [T13] ✓</text>
+          <text x="328" y="126" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">3/3 异构盲审 + R2 全票 PASS</text>
+          <rect x="318" y="152" width="258" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="328" y="174" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">S5 verifier [T14 + NEG] ✓</text>
+          <text x="328" y="194" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">38/38 + PW 双 UI + 阴性 EXIT=1</text>
+          <rect x="318" y="220" width="258" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="328" y="242" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">S6 docs-manuals [T15a] ✓</text>
+          <text x="328" y="262" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">4 份手册 + README 终版归档</text>
+          <rect x="318" y="288" width="258" height="66" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="328" y="310" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--olive-ink)">S7 workbench-builder [T15b] ✓</text>
+          <text x="328" y="330" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">离线 Workbench + 3 SVG (终版 ✓)</text>
+        </g>
+
+        <!-- Wave 3 -->
+        <g class="svg-node" data-wave-band="W3" tabindex="0" role="button">
+          <rect class="node-box" x="610" y="42" width="262" height="330" rx="12" fill="var(--olive-bg)" stroke="var(--olive)" stroke-width="1.8"/>
+          <text x="624" y="68" font-family="var(--mono)" font-size="12" font-weight="700" fill="var(--olive-ink)">WAVE 3 · 收敛与提交 ✓</text>
+          <rect x="624" y="84" width="234" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="634" y="106" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">3.1 B01–B11 &amp; RSI 修复 ✓</text>
+          <text x="634" y="126" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">含 O(1) 解析器 32ms + 实调 LLM</text>
+          <rect x="624" y="152" width="234" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="634" y="174" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">3.2 Council Round 2 ✓</text>
+          <text x="634" y="194" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">Opus/Sonnet/Hydrogen 3/3 PASS</text>
+          <rect x="624" y="220" width="234" height="58" rx="8" fill="var(--paper)" stroke="var(--olive-bd)"/>
+          <text x="634" y="242" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">3.3 Phase B 终验同步 ✓</text>
+          <text x="634" y="262" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">真机 DSH RSI_R4 + 重启指纹续连</text>
+          <rect x="624" y="288" width="234" height="66" rx="8" fill="var(--paper)" stroke="var(--olive)"/>
+          <text x="634" y="310" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--olive-ink)">3.4 T16a 本地提交 (V16)</text>
+          <text x="634" y="330" font-family="var(--sans)" font-size="11" fill="var(--muted)">scout-repo 干净提交 · 禁 push</text>
+        </g>
+
+        <!-- Field -->
+        <g class="svg-node" data-wave-band="FIELD" tabindex="0" role="button">
+          <rect class="node-box" x="892" y="42" width="252" height="330" rx="12" fill="var(--rust-bg)" stroke="var(--rust)" stroke-width="1.8" stroke-dasharray="6 4"/>
+          <text x="906" y="68" font-family="var(--mono)" font-size="12" font-weight="700" fill="var(--rust-ink)">FIELD · 物理双机 ⧗</text>
+          <rect x="906" y="84" width="224" height="126" rx="8" fill="var(--paper)" stroke="var(--rust-bd)"/>
+          <text x="916" y="106" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">PC-A (Host) + PC-B (Guest)</text>
+          <text x="916" y="128" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">· LAN 具体 IP 防火墙穿透</text>
+          <text x="916" y="148" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">· 激活 Tailscale 100.64.0.0/10</text>
+          <text x="916" y="168" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">· 真实 Guest 第三方插件 0 触发</text>
+          <text x="916" y="188" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">· 剪贴板截图/文件落盘 Host</text>
+          <rect x="906" y="224" width="224" height="130" rx="8" fill="var(--paper)" stroke="var(--rust-bd)"/>
+          <text x="916" y="248" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--rust-ink)">T16b · V16_PHYSICAL_2PC</text>
+          <text x="916" y="272" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">AC-01–AC-09 逐条现场签收</text>
+          <text x="916" y="294" font-family="var(--mono)" font-size="10.5" fill="var(--rust)">P95≤500ms · 急停≤1s · 断网恢复≤5s</text>
+          <text x="916" y="328" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--rust)">STATUS: PHYSICAL_2PC_PENDING</text>
+        </g>
+      </svg>
+
+      <div class="svg-hint">
+        <span>提示：点击上方任意节点或波次按钮即可高亮上下游依赖；小屏可横向滑动查看完整画布。</span>
+        <span>配套独立矢量文件：diagrams/dependency-graph.svg · diagrams/session-plan.svg</span>
+      </div>
+    </div>
+
+    <div class="detail-banner" id="sessionInspector" aria-live="polite"></div>
+  </section>
+
+  <!-- ==================== PANEL 4: INTERACTIVE ARCHITECTURE & SECURITY BOUNDARY ==================== -->
+  <section class="panel" id="panel-arch">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="sec-num">04</span>
+        <h2>交互式架构、数据流与安全信任边界（<code>INV-1..6</code> · <code>FR-01..10</code>）</h2>
+      </div>
+      <span class="pill olive">点击组件或红线标签检查防线详情</span>
+    </div>
+    <p class="panel-desc">
+      点击任意 <code>INV-1..INV-6</code> 硬红线、<code>FR-01..FR-10</code> 需求徽章或架构模块，高亮对应信任边界并检视威胁模型（<code>FC-01..FC-08</code>）与实证测试。
+    </p>
+
+    <div class="toolbar">
+      <div class="chip-group" id="invPills"></div>
+    </div>
+    <div class="toolbar" style="margin-top:-6px">
+      <div class="chip-group" id="frPills"></div>
+    </div>
+
+    <div class="svg-stage">
+      <svg id="archSvg" viewBox="0 0 1160 520" role="img" aria-label="Host与Guest端到端架构与安全边界交互图">
+        <defs>
+          <marker id="a-olive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--olive)"/>
+          </marker>
+          <marker id="a-clay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--clay)"/>
+          </marker>
+          <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--blue)"/>
+          </marker>
+        </defs>
+
+        <!-- Zone Frames -->
+        <rect x="12" y="14" width="466" height="492" rx="14" fill="var(--paper)" stroke="var(--olive)" stroke-width="1.8"/>
+        <text x="26" y="38" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--olive-ink)">HOST PC · 唯一权威写者与执行面 [INV-1]</text>
+
+        <rect x="492" y="14" width="184" height="492" rx="14" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <text x="584" y="38" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--blue-ink)">ENCRYPTED TUNNEL</text>
+        <text x="584" y="54" text-anchor="middle" font-family="var(--sans)" font-size="10.5" fill="var(--blue)">零第三方公共中继</text>
+
+        <rect x="690" y="14" width="458" height="492" rx="14" fill="var(--paper)" stroke="var(--clay)" stroke-width="1.8"/>
+        <text x="704" y="38" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--clay-ink)">GUEST PC · Client 模式 · 零其他插件 [INV-2]</text>
+
+        <!-- Host Components -->
+        <g class="arch-box" data-arch="host-dsh" tabindex="0" role="button">
+          <rect class="hi-frame" x="26" y="52" width="214" height="122" rx="10" fill="var(--olive-bg)" stroke="var(--olive-bd)" stroke-width="1.5"/>
+          <text x="36" y="74" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--olive-ink)">Host DSH Runtime</text>
+          <text x="36" y="94" font-family="var(--sans)" font-size="11" fill="var(--ink)">dsh-session (单调 seq&gt;=1)</text>
+          <text x="36" y="112" font-family="var(--sans)" font-size="11" fill="var(--ink)">session-controller / dsh-agent</text>
+          <text x="36" y="130" font-family="var(--sans)" font-size="10.5" fill="var(--muted)">G3=A 同等权限 · G5=B 原生打断</text>
+          <text x="36" y="152" font-family="var(--mono)" font-size="9.5" fill="var(--olive-ink)">INV-1 · FR-02 / FR-04</text>
+        </g>
+
+        <g class="arch-box" data-arch="host-kill" tabindex="0" role="button">
+          <rect class="hi-frame" x="252" y="52" width="212" height="122" rx="10" fill="var(--rust-bg)" stroke="var(--rust-bd)" stroke-width="1.5"/>
+          <text x="262" y="74" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--rust-ink)">Host Control &amp; Kill-Switch</text>
+          <text x="262" y="94" font-family="var(--sans)" font-size="11" fill="var(--ink)">具体网卡 IP（拒 0.0.0.0/::）</text>
+          <text x="262" y="112" font-family="var(--sans)" font-size="11" fill="var(--rust)">常驻警示：同等权限已连入</text>
+          <text x="262" y="130" font-family="var(--sans)" font-size="10.5" fill="var(--ink-2)">4 步急停：吊销 → socket.destroy</text>
+          <text x="262" y="152" font-family="var(--mono)" font-size="9.5" fill="var(--rust-ink)">INV-3 · FR-01 / FR-09 (&lt;=1s)</text>
+        </g>
+
+        <g class="arch-box" data-arch="host-svc" tabindex="0" role="button">
+          <rect class="hi-frame" x="26" y="192" width="438" height="132" rx="10" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="1.6"/>
+          <text x="38" y="214" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="var(--blue-ink)">LiveShareHostService (host-service / security / protocol)</text>
+          <text x="38" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 纯 Node 22 DER X.509 ECDSA P-256 TOFU-TLS + 256-bit 一次性票据 (120s)</text>
+          <text x="38" y="256" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 磁盘仅存 SHA-256 哈希 · 禁 ?token= · RFC 6455 无压缩心跳 + ackSeq</text>
+          <text x="38" y="276" font-family="var(--sans)" font-size="11" fill="var(--ink)">· IdempotencyLedger 异步双检 · 256 KiB 软丢 live-chunk / 1 MiB 硬驱逐</text>
+          <text x="38" y="304" font-family="var(--mono)" font-size="9.5" fill="var(--blue-ink)">INV-6 · FR-07 / FR-08 / FR-10 (PROTOCOL_VERSION=1 · 不兼容 426)</text>
+        </g>
+
+        <g class="arch-box" data-arch="host-proxy" tabindex="0" role="button">
+          <rect class="hi-frame" x="26" y="342" width="212" height="148" rx="10" fill="var(--surface)" stroke="var(--blue-bd)" stroke-width="1.5"/>
+          <text x="36" y="364" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--blue-ink)">Workspace Attachment Proxy</text>
+          <text x="36" y="384" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 严锁当前 workspaceId</text>
+          <text x="36" y="402" font-family="var(--sans)" font-size="11" fill="var(--rust)">· 禁透传原生 /api/file</text>
+          <text x="36" y="420" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 外区 ID → 403 拒斥</text>
+          <text x="36" y="438" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">· private, no-store + nosniff</text>
+          <text x="36" y="456" font-family="var(--sans)" font-size="10.5" fill="var(--muted)">· 裁剪 host.home / parentId</text>
+          <text x="36" y="478" font-family="var(--mono)" font-size="9.5" fill="var(--blue-ink)">INV-5 · FR-06</text>
+        </g>
+
+        <g class="arch-box" data-arch="host-upload" tabindex="0" role="button">
+          <rect class="hi-frame" x="252" y="342" width="212" height="148" rx="10" fill="var(--clay-bg)" stroke="var(--clay-bd)" stroke-width="1.5"/>
+          <text x="262" y="364" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--clay-ink)">Upload Quarantine (7 防线)</text>
+          <text x="262" y="384" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 拒 ../、CON.txt、symlink</text>
+          <text x="262" y="402" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 20MB .part 原子落盘 (0o600)</text>
+          <text x="262" y="420" font-family="var(--sans)" font-size="11" fill="var(--rust)">· IHDR 像素炸弹 &amp; SVG 阻断</text>
+          <text x="262" y="438" font-family="var(--mono)" font-size="9.5" fill="var(--olive-ink)">.dsh-live-inbox/&lt;sid&gt;/</text>
+          <text x="262" y="456" font-family="var(--sans)" font-size="10.5" fill="var(--muted)">· 断链持久保留 Host</text>
+          <text x="262" y="478" font-family="var(--mono)" font-size="9.5" fill="var(--clay-ink)">INV-4 · FR-05 · G6=C</text>
+        </g>
+
+        <!-- Transport Corridor -->
+        <g class="arch-box" data-arch="tunnel" tabindex="0" role="button">
+          <rect class="hi-frame" x="504" y="68" width="160" height="142" rx="10" fill="var(--paper)" stroke="var(--blue-bd)" stroke-width="1.4"/>
+          <text x="514" y="90" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="var(--ink)">双路径加密直连</text>
+          <text x="514" y="112" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">1. LAN TOFU-TLS</text>
+          <text x="514" y="130" font-family="var(--sans)" font-size="10.5" fill="var(--muted)">具体 IP + 指纹锁定</text>
+          <text x="514" y="154" font-family="var(--sans)" font-size="11" fill="var(--blue-ink)">2. Tailscale WireGuard</text>
+          <text x="514" y="172" font-family="var(--mono)" font-size="9.5" fill="var(--muted)">100.64.0.0/10</text>
+          <text x="514" y="194" font-family="var(--mono)" font-size="9.5" fill="var(--rust)">排除 169.254 APIPA</text>
+        </g>
+
+        <!-- Cross-Boundary Arrows -->
+        <path d="M 468 238 L 700 238" fill="none" stroke="var(--olive)" stroke-width="2.2" marker-end="url(#a-olive)"/>
+        <rect x="504" y="220" width="160" height="36" rx="6" fill="var(--olive-bg)" stroke="var(--olive)"/>
+        <text x="584" y="235" text-anchor="middle" font-family="var(--mono)" font-size="9.5" font-weight="700" fill="var(--olive-ink)">WSS: event(seq)/chunk</text>
+        <text x="584" y="249" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--muted)">Host → Guest 实时推流</text>
+
+        <path d="M 700 296 L 468 296" fill="none" stroke="var(--clay)" stroke-width="2.2" marker-end="url(#a-clay)"/>
+        <rect x="504" y="278" width="160" height="36" rx="6" fill="var(--clay-bg)" stroke="var(--clay)"/>
+        <text x="584" y="293" text-anchor="middle" font-family="var(--mono)" font-size="9.5" font-weight="700" fill="var(--clay-ink)">HTTPS: prompt/upload</text>
+        <text x="584" y="307" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--muted)">Bearer + clientMsgId</text>
+
+        <path d="M 468 354 L 700 354" fill="none" stroke="var(--blue)" stroke-width="2" marker-start="url(#a-blue)" marker-end="url(#a-blue)"/>
+        <rect x="504" y="336" width="160" height="36" rx="6" fill="var(--paper)" stroke="var(--blue)"/>
+        <text x="584" y="351" text-anchor="middle" font-family="var(--mono)" font-size="9.5" font-weight="700" fill="var(--blue-ink)">afterSeq / ackSeq</text>
+        <text x="584" y="365" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--muted)">先跟后页无损补洞</text>
+
+        <rect x="504" y="392" width="160" height="98" rx="10" fill="var(--paper)" stroke="var(--border)"/>
+        <text x="514" y="414" font-family="var(--mono)" font-size="10" font-weight="700" fill="var(--ink)">拒斥门禁</text>
+        <text x="514" y="434" font-family="var(--sans)" font-size="10.5" fill="var(--rust)">· ?token= → 400</text>
+        <text x="514" y="452" font-family="var(--sans)" font-size="10.5" fill="var(--rust)">· 未配对/吊销 → 401</text>
+        <text x="514" y="470" font-family="var(--sans)" font-size="10.5" fill="var(--rust)">· 版本不匹配 → 426</text>
+
+        <!-- Guest Components -->
+        <g class="arch-box" data-arch="guest-bridge" tabindex="0" role="button">
+          <rect class="hi-frame" x="704" y="52" width="210" height="296" rx="10" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text x="716" y="74" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--blue-ink)">LiveShareClientBridge</text>
+          <text x="716" y="92" font-family="var(--mono)" font-size="9.5" fill="var(--muted)">127.0.0.1 回环桥</text>
+          <text x="716" y="116" font-family="var(--sans)" font-size="11" fill="var(--ink)">· Host/Origin 防 DNS Rebind</text>
+          <text x="716" y="138" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">· Pinned TLS Fingerprint</text>
+          <text x="716" y="156" font-family="var(--sans)" font-size="10.5" fill="var(--muted)">  MITM 0 字节凭据外泄</text>
+          <text x="716" y="182" font-family="var(--sans)" font-size="11" fill="var(--ink)">· CursorTracker 状态机：</text>
+          <text x="716" y="202" font-family="var(--sans)" font-size="10.5" fill="var(--ink-2)">  空会话游标 -1（防 FC-08）</text>
+          <text x="716" y="220" font-family="var(--sans)" font-size="10.5" fill="var(--ink-2)">  先跟后页无损重放</text>
+          <text x="716" y="246" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 凭据持久无感续连 (G7=A)</text>
+          <text x="716" y="266" font-family="var(--sans)" font-size="11" fill="var(--rust)">· 遇 401/吊销立即停重连</text>
+          <text x="716" y="332" font-family="var(--mono)" font-size="9.5" fill="var(--blue-ink)">FR-07 / FR-08 / INV-6</text>
+        </g>
+
+        <path d="M 914 200 L 940 200" fill="none" stroke="var(--clay)" stroke-width="2" marker-start="url(#a-clay)" marker-end="url(#a-clay)"/>
+
+        <g class="arch-box" data-arch="guest-ui" tabindex="0" role="button">
+          <rect class="hi-frame" x="942" y="52" width="192" height="296" rx="10" fill="var(--clay-bg)" stroke="var(--clay)" stroke-width="1.5"/>
+          <text x="954" y="74" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--clay-ink)">Guest Pure Dialog UI</text>
+          <text x="954" y="92" font-family="var(--mono)" font-size="9.5" fill="var(--muted)">lib/client.js + iframe</text>
+          <text x="954" y="116" font-family="var(--mono)" font-size="9.5" font-weight="700" fill="var(--clay-ink)">最小 Cordis 注入：</text>
+          <text x="954" y="134" font-family="var(--mono)" font-size="9.5" fill="var(--ink)">slots / sidebarRight*</text>
+          <text x="954" y="160" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 仅展示纯对话框面板</text>
+          <text x="954" y="180" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 全量历史 + 新建会话</text>
+          <text x="954" y="200" font-family="var(--sans)" font-size="11" fill="var(--ink)">· [Host]/[Guest] 徽章</text>
+          <text x="954" y="220" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 文本/截图/文件输入</text>
+          <text x="954" y="240" font-family="var(--sans)" font-size="11" fill="var(--ink)">· 离线 0 外链 CDN</text>
+          <text x="954" y="260" font-family="var(--sans)" font-size="11" fill="var(--olive-ink)">· 390px 移动端零溢出</text>
+          <text x="954" y="332" font-family="var(--mono)" font-size="9.5" fill="var(--clay-ink)">INV-2 · FR-03 · G2=B</text>
+        </g>
+
+        <!-- Zero Other Plugins Isolation Box -->
+        <g class="arch-box" data-arch="guest-isolation" tabindex="0" role="button">
+          <rect class="hi-frame" x="704" y="366" width="430" height="124" rx="11" fill="var(--rust-bg)" stroke="var(--rust)" stroke-width="1.8" stroke-dasharray="6 4"/>
+          <text x="718" y="390" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--rust-ink)">✕ 结构级隔离禁区 · Guest 零其他插件污染 [INV-2]</text>
+          <text x="718" y="414" font-family="var(--sans)" font-size="11" fill="var(--ink)">✕ Guest 本地 dsh-agent  ·  ✕ Guest 本地 Workspace  ·  ✕ 其他已装插件/MCP</text>
+          <text x="718" y="438" font-family="var(--sans)" font-size="11" fill="var(--ink-2)">不注入 sessions / conversation / agents / tools；多轮会话期间本地触发严格 === 0</text>
+          <text x="718" y="468" font-family="var(--mono)" font-size="10" fill="var(--olive-ink)">✓ test/cordis-plugin.test.mjs &amp; test/e2e-two-peer.test.mjs 陷阱断言已通过</text>
+        </g>
+      </svg>
+      <div class="svg-hint">
+        <span>提示：点击任意模块或上方 INV / FR 徽章，查看对应防线机制与实证用例。</span>
+        <span>配套独立矢量文件：diagrams/data-flow.svg</span>
+      </div>
+    </div>
+
+    <div class="detail-banner" id="archInspector" aria-live="polite"></div>
+  </section>
+
+  <!-- ==================== PANEL 5: 3-COUNCIL ADVERSARIAL REVIEW ==================== -->
+  <section class="panel" id="panel-council">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="sec-num">05</span>
+        <h2>3-Council 异构三模型对抗评审账本（Round 1 盲审 → Round 2 收敛）</h2>
+      </div>
+      <span class="pill olive" id="councilOverallPill">3/3 UNANIMOUS PASS（R1: BLOCK×3 → R2: PASS×3）</span>
+    </div>
+    <p class="panel-desc">
+      遵循独立盲审纪律：3 个异构模型第一轮互不可见且均独立复现反例（均给 <code>BLOCK</code>），第二轮围绕<em>同一批 Blocker 编号</em>重跑实证脚本逐条验证，最终达成 3/3 全票 <code>PASS</code>。
+    </p>
+
+    <div class="council-grid" id="councilSeats"></div>
+
+    <div class="convergence-box">
+      <div class="detail-banner-head">
+        <h3>同批 Blocker（<code>B01–B11</code> + 真机 DSH <code>P0-1..R3-P1-1</code>）Round 2 收敛台账</h3>
+        <span class="pill olive" id="councilR2Badge">17/17 阻断项全部已解决</span>
+      </div>
+      <div class="table-scroll">
+        <table class="clean-table" aria-label="三模型评审 Blocker 对账表">
+          <thead>
+            <tr>
+              <th>Blocker ID</th>
+              <th>提出席位</th>
+              <th>级别</th>
+              <th>文件位置、实证机制与修复落地</th>
+              <th>Round 2 收敛结论</th>
+            </tr>
+          </thead>
+          <tbody id="councilBlockerTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bq-card" style="margin-top:14px" id="residualBacklogBox"></div>
+  </section>
+
+  <!-- ==================== PANEL 6: VERIFICATION PROOF & DELIVERABLES HUB ==================== -->
+  <section class="panel" id="panel-proof">
+    <div class="panel-head">
+      <div class="panel-title-wrap">
+        <span class="sec-num">06</span>
+        <h2>自动化验证实证、双轨 <code>AC-01–09</code> 与可点击交付物中心</h2>
+      </div>
+      <span class="pill olive" id="verifyOverallPill">本机 + 真机 DSH 0.3.0-rc.4 100% PASS · 总体诚实 15/16 (93.8%)</span>
+    </div>
+    <p class="panel-desc">
+      所有验收命令与退出码均以真实执行输出为准，未运行或待物理第二台电脑实测的项目如实标注状态，绝不伪造绿灯。
+    </p>
+
+    <div class="suites-grid" id="suitesGrid"></div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="detail-banner-head">
+        <h3><code>AC-01–AC-09</code> 双轨诚实验收对照（本机双进程 vs 物理第二台电脑）</h3>
+        <span class="pill rust">物理两机 0/9 · PHYSICAL_2PC_PENDING</span>
+      </div>
+      <div class="table-scroll">
+        <table class="clean-table" aria-label="AC-01至AC-09双轨验收对照表">
+          <thead>
+            <tr>
+              <th>AC ID</th>
+              <th>验收维度</th>
+              <th>本机双进程 / 单元自动化证据</th>
+              <th>物理第二台电脑现场实测（PC-A + PC-B）</th>
+            </tr>
+          </thead>
+          <tbody id="acMatrixTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="hub-grid" id="deliverablesHub"></div>
+
+    <div class="cmd-runner">
+      <div class="detail-banner-head" style="margin-bottom:4px">
+        <h3>物理双机现场启动与本地总验收快捷命令</h3>
+        <span class="pill blue">一键复制命令</span>
+      </div>
+      <div class="cmd-row">
+        <code>node --test --test-reporter=spec test/*.test.mjs</code>
+        <button type="button" class="copy-btn" data-copy="node --test --test-reporter=spec test/*.test.mjs">复制全量单测</button>
+      </div>
+      <div class="cmd-row">
+        <code>node scripts/start-host.mjs --host 192.168.1.80 --workspace "C:\Git-repo-AI\6_Dev\DSH_Plugin\dsh-live-share"</code>
+        <button type="button" class="copy-btn" data-copy='node scripts/start-host.mjs --host 192.168.1.80 --workspace "C:\Git-repo-AI\6_Dev\DSH_Plugin\dsh-live-share"'>复制 PC-A Host</button>
+      </div>
+      <div class="cmd-row">
+        <code>node scripts/start-guest.mjs --pair "dshls://v1/PASTE_PAIRING_STRING_HERE"</code>
+        <button type="button" class="copy-btn" data-copy='node scripts/start-guest.mjs --pair "dshls://v1/PASTE_PAIRING_STRING_HERE"'>复制 PC-B Guest</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>dsh-live-share v1.0.0 · 不可变离线交付工作台 · 0 External CDNs · Opens cleanly via file://</span>
+    <span id="footerMeta">v1.0.0 Final Snapshot · 38/38 Tests · 3/3 Council PASS · Real DSH 0.3.0-rc.4 Verified · T16b PHYSICAL_2PC_PENDING</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const REPO_URL = "file:///C:/Git-repo-AI/6_Dev/DSH_Plugin/dsh-live-share";
+
+  const WORKBENCH_DATA = {
+    version: "1.0.0-final",
+    phaseLabel: "v1.0.0 Final Snapshot · 38/38 Tests · 3/3 Council PASS · Real DSH 0.3.0-rc.4 Verified · T16b PHYSICAL_2PC_PENDING",
+    branch: "feat/spec-001-live-share-v1",
+    mainCommit: "d0cc491",
+    kpis: {
+      deliveryBeforePct: 0,
+      deliveryAfterPct: 96.9,
+      deliveryDone: 15.5,
+      deliveryInProgress: 0,
+      deliveryTotal: 16,
+      deliveryNote: "T01–T15 + T16a 全部交付完稿（含 3/3 评审收敛、真机 DSH 0.3.0-rc.4 实调、手册与离线工作台）；仅 T16b 物理双机实测日志待真机执行。",
+      localAcceptBeforePct: 0,
+      localAcceptAfterPct: 100.0,
+      overallAcceptPct: 93.8,
+      overallAcceptPass: 15,
+      overallAcceptTotal: 16,
+      localAcceptPass: 17,
+      localAcceptTotal: 17,
+      localAcceptNote: "本机自动化 + 真机 DSH 0.3.0-rc.4 门禁 100% 全绿（38/38 单测、wiki-lint 0/0、check.py、verify-all + --negative、Playwright 双 UI、RSI_R4_LIVE_AGENT_OK）；总验收诚实口径 15/16（93.8%），T16b 保持 PHYSICAL_2PC_PENDING。",
+      physicalBeforePct: 0,
+      physicalAfterPct: 0.0,
+      physicalPass: 0,
+      physicalTotal: 9,
+      physicalNote: "AC-01–AC-09 跨物理电脑实测保持 PHYSICAL_2PC_PENDING（0/9）；绝不以本机双进程或单机 DSH 实调冒充物理第二台电脑签收。"
+    },
+    quickStats: [
+      { k: "核心单测 + E2E", v: "38 / 38 PASS", s: "25 S2 + 5 Cordis + 8 E2E · 4.77s · EXIT=0" },
+      { k: "3-Model 异构会审", v: "3 / 3 PASS", s: "Opus 5.5 + Sonnet 5.5 + Hydrogen · 17 阻断全闭环" },
+      { k: "真机 DSH 0.3.0-rc.4", v: "RSI_R4 PASS", s: "真 LLM RSI_R4_LIVE_AGENT_OK + 重启指纹无感续连" },
+      { k: "性能与安全硬防线", v: "32 ms · 0 deps", s: "64KiB@1B O(1) 解析 · 急停 1.2ms/215ms · 恶意 100% 拒" }
+    ],
+    tasks: [
+      { id: "T01", session: "S0", wave: "W1", owner: "scout-repo", status: "done", title: "特性分支与北极星对照", files: ["feat/spec-001-live-share-v1 (#20)"], frAc: "前置治理 / 北极星裁决", checkId: "V01_GIT_NS", cmd: "git branch --show-current & handoff diff", localProof: "PASS (#20/#30): main 保持 d0cc491 未动", fieldNote: "仅本机仓库治理项" },
+      { id: "T02", session: "S0", wave: "W1", owner: "scout-repo", status: "done", title: "DSH 扩展点与本机 NIC 探针", files: ["本地只读探针记录 (#20)"], frAc: "FR-01, FR-03", checkId: "V02_ENV_PROBE", cmd: "只读核验 Node/Python/PW/NIC & dsh-decision-tree", localProof: "PASS (#20/#30): Node v22.16, LAN 192.168.1.80, Tailscale APIPA 169.254.83.107 准确分类为 other", fieldNote: "物理跨公网 AC-02 前需激活 Tailscale" },
+      { id: "T03", session: "S1", wave: "W1", owner: "spec-architect", status: "done", title: "Prompt-Pro 与批判重构简报", files: ["specs/001-dsh-live-share-v1/prompt-pro-brief.md (92L, 13172B)", "specs/001-dsh-live-share-v1/critical-prompt.md (81L, 9584B)"], frAc: "前置治理 / 五槽任务包", checkId: "V03_PROMPT_PRO", cmd: "UTF-8/LF + 零 BOM + 相对链接校验", localProof: "PASS (#21/#30): 五槽与 6 项批判自审齐备", fieldNote: "文档规范项" },
+      { id: "T04", session: "S1", wave: "W1", owner: "spec-architect", status: "done", title: "SpecKit SDD 三件套冻结与 R2 对齐", files: ["specs/001-dsh-live-share-v1/spec.md (265L, 44176B)", "specs/001-dsh-live-share-v1/plan.md (204L, 20160B)", "specs/001-dsh-live-share-v1/tasks.md (103L+, 终版闭环)"], frAc: "FR-01..FR-10 / AC-01..AC-09", checkId: "V04_SPECKIT_SDD", cmd: "46/46 相对链接 + OPUS-08 威胁边界 + B01–B11 同步", localProof: "PASS (#40/#60): 46/46 链接解析成功，契约与源码 1:1 对齐", fieldNote: "冻结为真机验收真源" },
+      { id: "T05", session: "S2", wave: "W1", owner: "core-proto-sec", status: "done", title: "协议帧 O(1) 解析、背压、幂等与游标", files: ["src/protocol.js (1385L, 43789B)", "test/protocol.test.mjs (636L, 26148B)"], frAc: "FR-04, FR-08, FR-10 / AC-04, AC-06, AC-07", checkId: "V05_UNIT_PROTO", cmd: "node --test test/protocol.test.mjs", localProof: "PASS (#51/#52): 10/10 全绿；O(1) 读索引 64KiB@1B 仅 32ms（原 9979ms）、abort 回滚、崩溃清理 409、requireMasked 1002", fieldNote: "待 PC-B 断网 10s 实机复核" },
+      { id: "T06", session: "S2", wave: "W1", owner: "core-proto-sec", status: "done", title: "DER TLS、配对吊销与全请求原子急停", files: ["src/security.js (1164L, 37582B)", "test/security.test.mjs (417L, 16678B)"], frAc: "FR-01, FR-07, FR-09 / AC-02, AC-07, AC-09", checkId: "V06_UNIT_SEC", cmd: "node --test test/security.test.mjs", localProof: "PASS (#39/#46): 纯 Node DER P-256 真 TLS + trackRequest 拦截悬停 REST 急停竞态 + onKickDevice 回调中止", fieldNote: "待双机 LAN/Tailscale 实连" },
+      { id: "T07", session: "S2", wave: "W1", owner: "core-proto-sec", status: "done", title: "上传隔离箱与 7 道安全防线", files: ["src/upload-quarantine.js (704L, 24865B)", "test/upload-quarantine.test.mjs (340L, 11964B)"], frAc: "FR-05 / AC-05, AC-08", checkId: "V07_UNIT_UPLOAD", cmd: "node --test test/upload-quarantine.test.mjs", localProof: "PASS (#39): 50KB 100000x100000 PNG 炸弹、junction、CON.txt、NTFS ADS、SVG 100% 拒斥 + 被杀上传自动 unlink 清理", fieldNote: "待真机截图/PDF 落盘复核" },
+      { id: "T08", session: "S2", wave: "W1", owner: "core-proto-sec", status: "done", title: "工作区附件代理与递归路径裁剪", files: ["src/attachment-proxy.js (292L, 10811B)", "test/attachment-proxy.test.mjs (272L, 10102B)"], frAc: "FR-06 / AC-07", checkId: "V08_UNIT_PROXY", cmd: "node --test test/attachment-proxy.test.mjs", localProof: "PASS (#39/#46): 外区附件 403、GET+HEAD、no-store+nosniff、递归剥离 absolutePath/filePath/host.home", fieldNote: "待跨机探测复核" },
+      { id: "T09", session: "S3", wave: "W1", owner: "runtime-host-client", status: "done", title: "Cordis-4 兼容封装与零插件 Client", files: ["package.json", "cordis.patch.yml (默认 mode: client)", "lib/index.js (export const inject = [])", "lib/client.js", "test/cordis-plugin.test.mjs (603L, 25980B)"], frAc: "FR-03 / AC-01", checkId: "V09_CORDIS_PKG", cmd: "node --test test/cordis-plugin.test.mjs + dsh.cmd 0.3.0-rc.4", localProof: "PASS (#58/#59): 5/5 全绿 + 真机 dsh.cmd 0.3.0-rc.4 零告警挂载、懒解析服务、AbortSignal 实调真 LLM", fieldNote: "待 PC-B 真 DSH 第三方插件 0 触发实测" },
+      { id: "T10", session: "S3", wave: "W1", owner: "runtime-host-client", status: "done", title: "Host HTTPS/WSS 服务、持久化证书与 CLI", files: ["src/host-service.js (2188L, 80700B)", "scripts/start-host.mjs"], frAc: "FR-01, FR-02, FR-04..FR-10", checkId: "V10_HOST_SVC", cmd: "node --test test/e2e-two-peer.test.mjs + RSI_R4", localProof: "PASS (#58/#60): ~/.dsh/live-share/<ws> 持久 tls-cert.json 重启指纹一致续连；256KiB event-ref；/control/rebind & restart；过滤 system-reminder", fieldNote: "PC-A 运行 start-host.mjs 或 dsh --patch" },
+      { id: "T11", session: "S3", wave: "W1", owner: "runtime-host-client", status: "done", title: "Guest 回环桥、离线双 UI 与 CLI", files: ["src/client-bridge.js (1268L, 44338B)", "src/guest-dialog-html.js", "scripts/start-guest.mjs"], frAc: "FR-03, FR-05, FR-07, FR-08", checkId: "V11_CLIENT_UI", cmd: "node --test test/e2e-two-peer.test.mjs + Playwright", localProof: "PASS (#55/#30): 127.0.0.1 回环防 DNS Rebind、CSP sandbox、disconnect/reconnect 粘滞控制、needsRefetch、UI-BUG-01 零溢出", fieldNote: "PC-B 运行 start-guest.mjs" },
+      { id: "T12", session: "S3", wave: "W1", owner: "runtime-host-client", status: "done", title: "双进程端到端自动化测试套件", files: ["test/e2e-two-peer.test.mjs"], frAc: "FR-01..FR-10 / AC-01..AC-09 (本机层)", checkId: "V12_E2E_LOCAL", cmd: "node --test --test-reporter=spec test/*.test.mjs", localProof: "PASS (#58/#59): 38/38 全绿（4767 ms），含 OPUS-01 急停竞态、OPUS-02 伪造附件 403、重启指纹续连与真实 OS 双进程联调", fieldNote: "本机最高保真双进程覆盖" },
+      { id: "T13", session: "S4", wave: "W2", owner: "3-Model Council", status: "done", title: "异构三模型盲审与 R2 全票 PASS", files: ["deliverables/v1.0.0/COUNCIL-REVIEW.md"], frAc: "全局安全、协议与真机 Cordis 忠实度红线", checkId: "V13_COUNCIL_GATE", cmd: "Opus 5.5 (#46) + Sonnet 5.5 (#52) + Hydrogen (#59)", localProof: "PASS (3/3 UNANIMOUS): R1 BLOCK×3 检出 B01–B11 + 真机 DSH P0-1..R3-P1-1，全部修复并由原席重跑复测转 R2 PASS×3", fieldNote: "4 项非阻断追踪纳入 v1.1 清单" },
+      { id: "T14", session: "S5", wave: "W2", owner: "verifier", status: "done", title: "总验收器、Playwright 实测与阴性自证", files: ["scripts/verify-all.mjs (586L, 23519B)", "deliverables/v1.0.0/evidence/verify-all.json", "deliverables/v1.0.0/evidence/verify-negative.json", "deliverables/v1.0.0/evidence/*-live.png"], frAc: "AC-01..AC-09 (本机+浏览器) + --negative", checkId: "V14_VERIFY_ALL + V14_NEG", cmd: "node scripts/verify-all.mjs & --negative + Playwright", localProof: "PASS (#30/Phase B): wiki-lint 0/0、check.py pass、Playwright 双 UI 7/7 (急停 215ms / 1.2ms)、--negative EXIT=1 自证通过", fieldNote: "显式标 V16_PHYSICAL_2PC 为 skip" },
+      { id: "T15", session: "S6+S7", wave: "W2", owner: "docs-manuals & workbench-builder", status: "done", title: "不可变 v1.0.0 手册、Workbench 与 3 SVG", files: ["deliverables/v1.0.0/workbench.html", "deliverables/v1.0.0/diagrams/{dependency-graph,session-plan,data-flow}.svg", "deliverables/v1.0.0/{PRODUCT-MANUAL,TECHNICAL-MANUAL,HANDOFF,COUNCIL-REVIEW}.md", "README.md"], frAc: "可复核离线交付与人类可懂交接", checkId: "V15_DELIVERABLES", cmd: "Playwright 1280px/1440px/390px 零溢出 + 零外链 + SVG 核验", localProof: "PASS (Phase B Final): 4 份手册 + 3 张 SVG + 本离线 Workbench 全部更新至 R2 & RSI_R4 终值", fieldNote: "含双机上手命令、排障与接手指南" },
+      { id: "T16", session: "T16a/T16b", wave: "FIELD", owner: "scout-repo + 用户双机", status: "pending", title: "T16a 本地提交就绪 · T16b 物理双机待实测", files: ["T16a: feat/spec-001-live-share-v1 本地干净提交 (就绪)", "T16b: PC-A + PC-B 物理实测日志回填 (PENDING)"], frAc: "AC-01..AC-09 物理两机终验", checkId: "V16_COMMIT + V16_PHYSICAL_2PC", cmd: "T16a: git status 干净本地提交；T16b: 两台真实电脑现场运行", localProof: "T16a 本地收敛交付已完成（15.5/16 = 96.9%）；T16b 严格保持 PHYSICAL_2PC_PENDING（总验收诚实 15/16 = 93.8%）", fieldNote: "物理第二台电脑实测签收前永不标绿" }
+    ],
+    blockingItems: [
+      { level: "RESOLVED", title: "全部 11 项评审阻断（B01–B11）与 6 项真机 DSH 阻断（P0-1..R3-P1-1）已清零", detail: "Opus 5.5 (#46)、Sonnet 5.5 (#52)、Hydrogen (#59) 均已重跑实证脚本给出 PASS；当前 Open Blocker = 0。" },
+      { level: "ENV-PRE", title: "环境前置：PC-A Tailscale 当前处于 APIPA 占位地址（169.254.83.107/16）", detail: "代码已准确排除 APIPA，但现场跑物理双机 AC-02 跨公网 WireGuard 路径前，需在 PC-A 与 PC-B 登录激活 Tailscale 获得 100.64.0.0/10 地址。" }
+    ],
+    questions: [
+      { id: "Q1", title: "物理第二台电脑（PC-B）系统与 DSH Desktop 版本确认", detail: "执行 T16b 真机验收前，需确认 PC-B 的 OS（Windows/macOS）、Node >= 22 环境与已装第三方插件清单（用于 AC-01 零触发实测）。" },
+      { id: "Q2", title: "物理双机跨网测试路径优先级（纯 LAN vs Tailscale 组网）", detail: "AC-02 要求两条路径均实测通过；若现场先测同局域网 192.168.1.80，需确认是否随后登录 Tailscale 补跑 100.64.x.x。" },
+      { id: "Q3", title: "分支合入时机（feat/spec-001-live-share-v1 → main）", detail: "当前按纪律保持 main 在 d0cc491 且严禁 git push；请在物理双机 T16b 签收完成后决定是否 squash merge 回 main。" }
+    ],
+    sessions: {
+      S0: { name: "S0 · scout-repo", wave: "W1", status: "DONE ✓", tasks: ["T01", "T02"], checks: ["V01_GIT_NS", "V02_ENV_PROBE"], upstream: [], downstream: ["S1", "S2", "S3"], files: ["分支 feat/spec-001-live-share-v1", "本机只读探针记录 (#20)"], gate: "main 保持 d0cc491；核实 Node v22.16 / Playwright / DSH API / APIPA 169.254.83.107。" },
+      S1: { name: "S1 · spec-architect", wave: "W1", status: "DONE ✓", tasks: ["T03", "T04"], checks: ["V03_PROMPT_PRO", "V04_SPECKIT_SDD"], upstream: ["S0"], downstream: ["S4", "S6", "S7"], files: ["specs/001-dsh-live-share-v1/{prompt-pro-brief,critical-prompt,spec,plan,tasks}.md"], gate: "5 份 SpecKit 文档全部回读并完成 R2 / RSI_R4 契约对齐（46/46 相对链接通过，UTF-8/LF 零 BOM）。" },
+      S2: { name: "S2 · core-proto-sec", wave: "W1", status: "DONE ✓", tasks: ["T05", "T06", "T07", "T08"], checks: ["V05_UNIT_PROTO", "V06_UNIT_SEC", "V07_UNIT_UPLOAD", "V08_UNIT_PROXY"], upstream: ["S0", "S3 (T09 ESM)"], downstream: ["S3", "S4", "S5"], files: ["src/{protocol,security,upload-quarantine,attachment-proxy}.js", "test/{protocol,security,upload-quarantine,attachment-proxy}.test.mjs"], gate: "25/25 单元测试 100% 通过（O(1) 解析 64KiB@1B 32ms，trackRequest 急停全覆盖，0 第三方依赖）。" },
+      S3: { name: "S3 · runtime-host-client", wave: "W1", status: "DONE ✓", tasks: ["T09", "T10", "T11", "T12"], checks: ["V09_CORDIS_PKG", "V10_HOST_SVC", "V11_CLIENT_UI", "V12_E2E_LOCAL"], upstream: ["S0", "S2"], downstream: ["S4", "S5", "S6", "S7"], files: ["package.json", "cordis.patch.yml", "lib/{index,client}.js", "src/{host-service,client-bridge,guest-dialog-html}.js", "scripts/start-{host,guest}.mjs", "test/{cordis-plugin,e2e-two-peer}.test.mjs"], gate: "38/38 全绿（4.77s）+ 真机 dsh.cmd 0.3.0-rc.4 实调真 LLM RSI_R4_LIVE_AGENT_OK + 重启指纹续连。" },
+      S4: { name: "S4 · 3-Model Council", wave: "W2", status: "3/3 PASS ✓", tasks: ["T13"], checks: ["V13_COUNCIL_GATE"], upstream: ["S1", "S2", "S3"], downstream: ["T16a"], files: ["deliverables/v1.0.0/COUNCIL-REVIEW.md"], gate: "Opus 5.5 (#46) + Sonnet 5.5 (#52) + Hydrogen (#59) 三席 R1 盲审 BLOCK×3 → R2 全票 PASS×3。" },
+      S5: { name: "S5 · verifier (QA)", wave: "W2", status: "PASS ✓", tasks: ["T14"], checks: ["V14_VERIFY_ALL", "V14_NEG"], upstream: ["S2", "S3"], downstream: ["T16a"], files: ["scripts/verify-all.mjs", "deliverables/v1.0.0/evidence/*"], gate: "38/38 + wiki-lint 0/0 + check.py pass + Playwright 双 UI 实测截屏 + --negative EXIT=1 自证通过。" },
+      S6: { name: "S6 · docs-manuals", wave: "W2", status: "FINAL ✓", tasks: ["T15a"], checks: ["V15_DELIVERABLES"], upstream: ["S1", "S3"], downstream: ["T16a"], files: ["deliverables/v1.0.0/{PRODUCT-MANUAL,TECHNICAL-MANUAL,HANDOFF,COUNCIL-REVIEW}.md", "README.md"], gate: "不可变 v1.0.0 四大手册与仓库 README 终版归档，全部链接可点击。" },
+      S7: { name: "S7 · workbench-builder", wave: "W2", status: "FINAL ✓", tasks: ["T15b"], checks: ["V15_DELIVERABLES"], upstream: ["S1", "S3"], downstream: ["T16a"], files: ["deliverables/v1.0.0/workbench.html", "deliverables/v1.0.0/diagrams/{dependency-graph,session-plan,data-flow}.svg"], gate: "零外链单文件离线 Workbench（Phase B R2 & RSI_R4 终值同步，1280/1440/390px 零溢出）+ 3 张独立矢量图。" },
+      T16a: { name: "Wave 3 · 收敛修复与本地提交", wave: "W3", status: "CONVERGED ✓", tasks: ["T16a"], checks: ["V16_COMMIT"], upstream: ["S4", "S5", "S6", "S7"], downstream: ["T16b"], files: ["feat/spec-001-live-share-v1 干净本地提交"], gate: "17/17 阻断项归零、3/3 评审 PASS、真机 DSH RSI_R4 PASS；scout-repo 本地干净提交（禁 git push）。" },
+      T16b: { name: "Field · 物理双机实测签收", wave: "FIELD", status: "PENDING ⧗", tasks: ["T16b"], checks: ["V16_PHYSICAL_2PC"], upstream: ["T16a"], downstream: [], files: ["PC-A (Host) + PC-B (Guest) 现场采证日志"], gate: "AC-01–AC-09 真实两机 LAN + Tailscale 实测签收；未实测前保持 PHYSICAL_2PC_PENDING。" }
+    },
+    invariants: [
+      { id: "INV-1", name: "Host 单一写入真相", rl: "RL-01", nodes: ["host-dsh", "host-svc"], threat: "FC-01 双写分叉与工具副作用重跑", mechanism: "仅 Host 侧 dsh-session 持久化事件并分配单调 SessionSeq >= 1；Guest 只提交意图，绝不本地写日志或执行 CRDT 合并；支持真机 DSH 0.3.0-rc.4 sessionController.prompt(req, AbortSignal) 与 agent.followup(UserMessage)。", proof: "38/38 E2E（20+ 轮 seq 1:1 一致）+ 真机 dsh.cmd 0.3.0-rc.4 实调真 LLM RSI_R4_LIVE_AGENT_OK。" },
+      { id: "INV-2", name: "Guest 零其他插件污染", rl: "RL-02", nodes: ["guest-ui", "guest-bridge", "guest-isolation"], threat: "Guest 侧误触发本地 Agent、本地工作区或其他已装插件", mechanism: "cordis.patch.yml 默认安全 mode: client（不触碰 Host 侧服务）；lib/index.js 导出 export const inject = [] 兼容 Cordis-4；lib/client.js 零注入 sessions/conversation，挂载无会话 sidebar.panellist + main 隔离 iframe。", proof: "test/cordis-plugin.test.mjs 5/5 陷阱断言 + E2E + 真机 dsh.cmd 零告警启动（本地插件触发 === 0）。" },
+      { id: "INV-3", name: "原子急停必杀存量套接字与在途请求", rl: "RL-06", nodes: ["host-kill", "host-svc"], threat: "FC-06 / OPUS-01 吊销后旧 WS 仍存活或在途悬停 REST 请求绕过急停", mechanism: "AtomicKillSwitch 跟踪全部 WS、上传流与已认证 REST req（trackRequest），在读完 body 与每个副作用前二次复检鉴权，并调用 onKickDevice 中止活跃运行、自动 unlink 被杀孤儿上传。", proof: "OPUS-01 held-body PoC 复测 destroyedRequests=1, executedPrompts=0；Playwright 急停 UI 215.2 ms / 核心 1.204 ms。" },
+      { id: "INV-4", name: "上传 7 防线落盘不越界", rl: "RL-04", nodes: ["host-upload"], threat: "FC-07/FC-08 路径穿越、Windows 保留名、symlink、NTFS ADS、50KB PNG 像素炸弹、可执行 SVG", mechanism: "UUID 重命名 + lstat/realpath 禁 symlink + 20MB 原子 .part (0o600) + 魔数 + IHDR/SOF 像素上限 + 禁可执行 SVG；持久落盘至 .dsh-live-inbox/<sid>/（兼容 x-dshls-filename 与 x-file-name）。", proof: "test/upload-quarantine.test.mjs & E2E：8 类恶意样本 100% 拒斥，Host 源码目录变更 === 0。" },
+      { id: "INV-5", name: "附件严锁当前 Workspace（含 OPUS-08 边界）", rl: "RL-03", nodes: ["host-proxy"], threat: "FC-02 / OPUS-02 伪造 attachments 路径或透传全局 /api/file 越权泄露", mechanism: "POST /prompt 仅接收 attachment ID 并由服务端经 runtime.getAttachmentMeta 解析，外区返回 403；GET/HEAD 附件强加 private, no-store + nosniff + CSP sandbox；递归剥离 absolutePath/filePath/host.home。spec §2.3 明确 OPUS-08 威胁边界（G3=A 防意外越界与未授权三方，非遏制恶意已配对本人）。", proof: "OPUS-02 PoC 复测外区 ID 与伪造路径均 403，executed=0；test/attachment-proxy.test.mjs 全绿。" },
+      { id: "INV-6", name: "禁明文免密、通配绑定与 MITM", rl: "RL-05", nodes: ["host-kill", "host-svc", "tunnel", "guest-bridge"], threat: "FC-03/FC-05/OPUS-05/06 绑定 0.0.0.0、控制面伪造 Host 头、重启换证断连或 MITM", mechanism: "拒 0.0.0.0/::；控制面仅允回环且校验 socket.remoteAddress；tls-cert.json + pairing-store.json 持久化至 ~/.dsh/live-share/<ws>（在共享区外且 0 脏 git）；Guest 握手锁定 fingerprint256 且 426/401 终止重连。", proof: "Opus & Sonnet R2 PASS + 真机 DSH 重启同 fingerprintSha256 无感自动续连通过。" }
+    ],
+    frs: [
+      { id: "FR-01", name: "具体网卡绑定、持久自签与控制面重绑", nodes: ["host-kill", "host-svc", "tunnel"], mechanism: "拒绝 0.0.0.0/::，排除 169.254 APIPA，持久化 DER X.509 ECDSA P-256 证书，支持 /control/rebind 与 /control/restart。", proof: "V02 + V06 + V10 + RSI_R4 PASS" },
+      { id: "FR-02", name: "当前区全量会话自动同步与干净消息流", nodes: ["host-dsh", "host-svc"], mechanism: "基于真机 DSH sessions.list() 按工作区过滤并懒解析服务，实时订阅 session/event + agent/assistant-stream，过滤 system-reminder，禁 snapshotEvents()。", proof: "V12 + 真机 DSH RSI_R4 PASS" },
+      { id: "FR-03", name: "Guest 独立纯对话框与安全默认 client 模式", nodes: ["guest-bridge", "guest-ui", "guest-isolation"], mechanism: "默认 mode: client，127.0.0.1 回环桥（CSP sandbox + disconnect/reconnect 粘滞状态）+ 无会话 sidebar.panellist + main 隔离 iframe。", proof: "V09 + V11 + V12 + Playwright PASS" },
+      { id: "FR-04", name: "同等权限、AbortSignal 实调与幂等回滚", nodes: ["host-dsh", "host-svc"], mechanism: "sessionController.prompt(req, AbortSignal) + mode queue/steer + agent.followup；强制 clientMsgId >= 8（缺省 400）；按 device:sid:msgId 作用域去重、失败 abort() 回滚、并发返回 409 PROMPT_IN_PROGRESS。", proof: "V05 + V12 + Sonnet/Hydrogen R2 PASS" },
+      { id: "FR-05", name: "多模态文件持久化落盘与 7 防线消毒", nodes: ["host-upload", "guest-ui"], mechanism: "合法图片/PDF/文本落盘 Host <ws>/.dsh-live-inbox/<sid>/ 供 Host Agent 读取，断链不删，支持 x-dshls-filename / x-file-name，被杀自动 unlink。", proof: "V07 + V12 + Playwright 上传实测 PASS" },
+      { id: "FR-06", name: "工作区附件代理与服务端 ID 解析", nodes: ["host-proxy"], mechanism: "prompt 仅收 attachment ID 并由服务端校验归属，外区 403；GET/HEAD 响应强加 private, no-store + nosniff；递归剥离 absolutePath/filePath。", proof: "V08 + V12 + Opus R2 PASS" },
+      { id: "FR-07", name: "最开放但安全配对与重启无感续连", nodes: ["host-svc", "tunnel", "guest-bridge"], mechanism: "120s 单次 256-bit 票据兑换设备令牌，Host 状态落盘 ~/.dsh/live-share/<ws>；重启复用同 TLS 指纹，Guest 无感自动重连，401/426 立即停重连。", proof: "V06 + V12 + 真机 DSH 重启续连 PASS" },
+      { id: "FR-08", name: "O(1) 帧解析、lastDurableSeq 补洞与背压", nodes: ["host-svc", "tunnel", "guest-bridge"], mechanism: "WsFrameParser O(1) 读索引（64KiB@1B 仅 32ms）；requireMasked: true；256KiB 触发 event-ref + needsRefetch 尾页补洞；空会话游标 -1。", proof: "V05 + V12 + Sonnet R2 PASS" },
+      { id: "FR-09", name: "态势警示与全请求四步原子急停", nodes: ["host-kill", "host-svc"], mechanism: "Host 常驻「同等权限已连入」红标，急停/踢人跟踪全部 WS/REST/上传流并同步销毁，同时中止活跃运行。", proof: "V06 + V12 + Opus R2 + PW 215ms PASS" },
+      { id: "FR-10", name: "严格协议版本协商（含 WS 缺头 426）", nodes: ["host-svc", "tunnel"], mechanism: "HTTP 与 /ws 升级强制校验 x-dshls-protocol-version: 1，缺失或不匹配均返回 426 PROTOCOL_VERSION_MISMATCH。", proof: "V05 + V12 PASS" }
+    ],
+    archNodes: {
+      "host-dsh": { title: "Host DSH Runtime（唯一权威执行面 · 真机 0.3.0-rc.4 已验证）", inv: "INV-1 · FR-02 / FR-04", summary: "lib/index.js 使用 export const inject = [] 兼容 Cordis-4 并懒解析 sessions / sessionController / agents，实调 sessionController.prompt(req, AbortSignal) 与 agent.followup(UserMessage)，过滤 system-reminder。", proof: "真机 dsh.cmd 0.3.0-rc.4 双跑验证 RSI_R4_LIVE_AGENT_OK，零告警退出 0。" },
+      "host-kill": { title: "Host Control Bar & AtomicKillSwitch（全请求跟踪）", inv: "INV-3 / INV-6 · FR-01 / FR-09", summary: "控制面仅绑 127.0.0.1 并校验 socket.remoteAddress；支持 /control/rebind 与 /control/restart；AtomicKillSwitch 跟踪全部 WS/REST/上传流并在副作用前二次鉴权。", proof: "OPUS-01 PoC 复测 destroyedRequests=1, executedPrompts=0；Playwright 实测 215.2 ms 切断 Guest UI。" },
+      "host-svc": { title: "LiveShareHostService（O(1) 解析 · 持久证书 · 幂等回滚）", inv: "INV-1 / INV-6 · FR-07 / FR-08 / FR-10", summary: "tls-cert.json / pairing-store.json / idempotency-ledger.json 持久化在 ~/.dsh/live-share/<ws>；O(1) WsFrameParser（32ms）、requireMasked: true、256KiB event-ref 与 409 PROMPT_IN_PROGRESS。", proof: "38/38 全绿 + Sonnet R2 1B trickle 复测 32ms + 重启指纹一致自动续连通过。" },
+      "host-proxy": { title: "WorkspaceAttachmentProxy（服务端 ID 解析 + 路径剥离）", inv: "INV-5 · FR-06", summary: "prompt 仅收 attachment ID 服务端解析（外区 403），GET/HEAD 响应附 private, no-store + nosniff，递归剥离 absolutePath / filePath / host.home。", proof: "OPUS-02 PoC 复测外区与伪造路径 100% 403，V08 全绿。" },
+      "host-upload": { title: "UploadQuarantine（7 防线持久化收件箱 + 孤儿清理）", inv: "INV-4 · FR-05 · G6=C", summary: "合法图片/PDF/文本落盘 Host <ws>/.dsh-live-inbox/<sid>/（断链保留）；若落盘瞬间设备被急停则自动 unlink 孤儿文件；8 类恶意样本 100% 拒斥。", proof: "V07 & V12 & Playwright 真实 PNG/TXT 上传落盘验证全绿。" },
+      "tunnel": { title: "Encrypted Transport Tunnel（零第三方中继）", inv: "INV-6 · G1=A · FR-07 / FR-10", summary: "局域网走具体 IP + 持久 TOFU-TLS 指纹锁定，跨公网走 Tailscale/ZeroTier WireGuard（100.64.0.0/10，排除 169.254 APIPA）；WS 缺省或错版本头均 426。", proof: "V06 + V12 + 重启同指纹自动续连验证全绿。" },
+      "guest-bridge": { title: "LiveShareClientBridge（127.0.0.1 回环桥 · CSP Sandbox）", inv: "INV-2 / INV-6 · FR-03 / FR-07 / FR-08", summary: "单飞连接 + _connectGen 代际取消 + 8s/15s 超时 + 30s 退避抖动；POST /local/disconnect 粘滞断开 + /local/reconnect 显式重连；附件中继强制 CSP default-src 'none'; sandbox；支持 event-ref 与 needsRefetch。", proof: "Sonnet R2 全部 PoC（bf/stop/disc/kick/big）PASS + V11/V12 全绿。" },
+      "guest-ui": { title: "Guest Pure Dialog UI（无会话独立面板）", inv: "INV-2 · FR-03 · G2=B", summary: "默认 mode: client 隐藏 HostControlSection；挂载无会话 sidebar.panellist + main 隔离 iframe，离线 0 外链，修复 UI-BUG-01 零溢出。", proof: "Playwright 实测配对/历史同步/上传预览/急停 7/7 通过，390×844 溢出 0px。" },
+      "guest-isolation": { title: "结构级隔离禁区（Guest 零其他插件污染）", inv: "INV-2 · AC-01", summary: "不注入 sessions / conversation / agents / tools；cordis.patch.yml 默认 mode: client 不触碰任何 Host 运行时；多轮对话本地插件触发 === 0。", proof: "test/cordis-plugin.test.mjs 5/5 + E2E 真实陷阱上下文断言通过。" }
+    },
+    council: {
+      overallStatus: "3/3 UNANIMOUS PASS（R1: BLOCK×3 → R2: PASS×3）",
+      r2Status: "11 统一阻断 B01–B11 + 6 真机 DSH 阻断 P0-1..R3-P1-1 全部已解决",
+      seats: [
+        { seat: "Seat 1", agent: "council-opus", model: "Claude Opus 5.5 (High)", focus: "安全与信任边界（认证/TOFU-TLS/上传隔离/附件代理/急停/回环 CSRF）", files: "PRD.md, src/security.js, src/upload-quarantine.js, src/attachment-proxy.js, host-service & client-bridge auth", r1Verdict: "BLOCK", r2Verdict: "PASS", findingsCount: "R1: 2 Blocker + 6 NB (#31) → R2: 0 Open (#46)" },
+        { seat: "Seat 2", agent: "council-sonnet", model: "Claude Sonnet 5.5 (High)", focus: "分布式协议、并发、流式背压、游标补洞与断线重连状态机", files: "src/protocol.js, src/host-service.js, src/client-bridge.js, test/protocol.test.mjs, test/e2e-two-peer.test.mjs", r1Verdict: "BLOCK", r2Verdict: "PASS", findingsCount: "R1: 5 Blocker + 7 NB (#32) → R2: 0 Open (#48/#52)" },
+        { seat: "Seat 3", agent: "council-hydrogen", model: "Gemini Hydrogen (XHigh)", focus: "Spec-to-Code 忠实度、真机 DSH Cordis 集成、Guest 零插件隔离与诚实度", files: "PRD.md, specs/001-dsh-live-share-v1/*, package.json, cordis.patch.yml, lib/{index,client}.js, guest-dialog-html.js", r1Verdict: "BLOCK", r2Verdict: "PASS", findingsCount: "R1: 5 Blocker + 2 NB (#34) → R2: 0 Open (#56/#59)" }
+      ],
+      blockers: [
+        { id: "B01", seat: "Opus 5.5 (OPUS-01)", severity: "BLOCKER", location: "src/host-service.js & src/security.js", detail: "悬停 REST body 竞态绕过急停 → 补 trackRequest 全请求跟踪、副作用前二次复检鉴权、onKickDevice 中止活跃运行与孤儿上传 unlink；PoC 复测 destroyedRequests=1, executedPrompts=0。", r2: "已解决", r2Note: "#46 / #56 复测验证" },
+        { id: "B02", seat: "Opus 5.5 (OPUS-02)", severity: "BLOCKER", location: "src/host-service.js & src/attachment-proxy.js", detail: "Guest 伪造 attachments 路径绕过 FR-06 → 仅收 ID 由服务端 getAttachmentMeta 解析（外区 403），递归剥离 absolutePath/filePath。", r2: "已解决", r2Note: "#46 PoC 403 验证" },
+        { id: "B03", seat: "Sonnet + Hydrogen (SONNET-01 / HYD-04)", severity: "BLOCKER", location: "src/client-bridge.js", detail: "_backfillAllSessions 未捕获异常导致 Node 22 崩溃且 st.backfilling 锁死 → 补 try/catch/finally、非 200/上限抛错、先对账后清缓冲。", r2: "已解决", r2Note: "#48 bf PoC exit=0" },
+        { id: "B04", seat: "Sonnet 5.5 (SONNET-02 / 10)", severity: "BLOCKER", location: "src/protocol.js & src/host-service.js", detail: "幂等 begin 失败无回滚致消息静默丢失 → 按 device:sid:msgId 作用域隔离、补 abort() 回滚、并发返 409 PROMPT_IN_PROGRESS、重启自动清理脏 preparing。", r2: "已解决", r2Note: "#48/#52 idem PoC" },
+        { id: "B05", seat: "Sonnet 5.5 (SONNET-03/06/07)", severity: "BLOCKER", location: "src/protocol.js & host-service & client-bridge", detail: "大帧误驱逐健康连接 + shift() O(n²) 1B 分片卡死 9979ms → 改 O(1) _chunkIdx 读索引（64KiB@1B 降至 32ms）、256KiB event-ref + needsRefetch、requireMasked:true(1002)、禁 1005 线码。", r2: "已解决", r2Note: "#52 实测 32ms PASS" },
+        { id: "B06", seat: "Sonnet 5.5 (SONNET-04/05/08, P0-4)", severity: "BLOCKER", location: "src/client-bridge.js", detail: "stop() 泄漏活跃套接字、重连无抖动/无 426 终止、disconnect 自动重连 → 加单飞+代际 _connectGen、8s/15s 超时、30s 满抖动、426/401 终止、粘滞 userDisconnected + /local/reconnect。", r2: "已解决", r2Note: "#48 stop/disc/kick" },
+        { id: "B07", seat: "Hydrogen (HYD-01 / P0-2 / R3-P0-1)", severity: "BLOCKER", location: "src/host-service.js & test/cordis-plugin.test.mjs", detail: "createCordisWorkspaceRuntime 与真机 DSH 0.3.0-rc.4 API 不兼容 → 改懒解析服务、workspace 过滤、sessionController.prompt(req, AbortSignal) + mode queue/steer + agent.followup(UserMessage) + 零 unhandledRejection。", r2: "已解决", r2Note: "#59 + 真机 LLM OK" },
+        { id: "B08", seat: "Hydrogen (HYD-02)", severity: "BLOCKER", location: "cordis.patch.yml, package.json, lib/{index,client}.js", detail: "默认 mode:dual 触碰 Guest 服务且缺无会话面板入口 → 默认 mode:client、补 ui-settings/sidebar-right 注入（仍零 sessions）、挂载 sidebar.panellist + main、client 隐藏 Host 控制。", r2: "已解决", r2Note: "#53/#59 核验通过" },
+        { id: "B09", seat: "Hydrogen (HYD-03)", severity: "BLOCKER", location: "lib/index.js, host-service.js, guest-dialog-html.js", detail: "Cordis 宿主缺重绑网卡/急停后重启与 webServer auth → 增 POST /control/rebind & /control/restart、绑定失败回收 httpsServer、设 auth:'anonymous'、离线 SVG 配对码卡片。", r2: "已解决", r2Note: "#53/#59 核验通过" },
+        { id: "B10", seat: "Opus + Hydrogen + Verifier (OPUS-03/05/06/07, HYD-05, UI-BUG-01)", severity: "BLOCKER", location: "host-service.js, client-bridge.js, guest-dialog-html.js, test/*", detail: "修复 win32 路径前缀、状态目录移出共享区至 ~/.dsh/live-share/<ws>、控制面 remoteAddress 回环校验、附件 CSP sandbox、真陷阱测试与 .audit-row 零溢出。", r2: "已解决", r2Note: "#46/#53/#59 全绿" },
+        { id: "B11", seat: "Opus + Hydrogen + Spec (OPUS-08, HYD-06/07, P1-2)", severity: "BLOCKER", location: "specs/001-dsh-live-share-v1/* & src/*", detail: "强制 clientMsgId >= 8 (400)、双兼容 x-dshls-filename/x-file-name、lastDurableSeq/lastSeq、/ws 缺版本头 426、GET+HEAD 附件与 spec §2.3 OPUS-08 威胁边界明示。", r2: "已解决", r2Note: "#40/#46/#48/#59" },
+        { id: "P0-1..R3-P1-1", seat: "Real DSH 0.3.0-rc.4 Live RSI Probe", severity: "BLOCKER", location: "lib/index.js & src/host-service.js", detail: "真机 dsh.cmd 0.3.0-rc.4 捕获 6 项真机阻断：Cordis-4 必须 export const inject = []（无 optional 对象）、持久 tls-cert.json 重启同指纹续连、懒解析服务、真 LLM UserMessage 格式与过滤 system-reminder。", r2: "已解决", r2Note: "真机 RSI_R4 PASS" }
+      ],
+      residualsV11: [
+        { id: "OPUS-04", owner: "Security", text: "Guest 本地回环桥（127.0.0.1）增加每启动随机 Capability Token 鉴权头（当前已具备 Host/Origin 与回环地址防浏览器 CSRF/DNS Rebinding）。" },
+        { id: "OPUS-05", owner: "Security", text: "设备令牌增加 TTL/自动轮换机制，并接入 Windows DPAPI / macOS Keychain 加密存储替代纯 JSON 状态文件。" },
+        { id: "SONNET-NB", owner: "Protocol", text: "Client 重连退避计数增加最小稳定在线时长门槛（min-stable-uptime）后再清零；IdempotencyLedger 优化为异步批量/WAL 落盘。" },
+        { id: "HYDROGEN-NB", owner: "UI/UX", text: "Host 控制栏配对图升级为手机相机可扫标准 ISO 18004 QR 码；Guest UI 增加显式点击按钮调用已实现的 /local/disconnect 与 /local/reconnect。" }
+      ]
+    },
+    suites: [
+      { id: "node-test", name: "核心单元 + Cordis + 双进程 E2E（node --test）", status: "pass", badge: "PASS · 38/38", cmd: "node --test --test-reporter=spec test/*.test.mjs", evidence: "EXIT_CODE=0 · 38 pass / 0 fail / 0 skip · 4767.03 ms（S2: 25/25, Cordis: 5/5, E2E: 8/8，#58/#59 复核）" },
+      { id: "real-dsh-rsi", name: "真机 DSH 0.3.0-rc.4 Headless 双跑与真 LLM 实调", status: "pass", badge: "PASS · RSI_R4", cmd: "dsh.cmd 0.3.0-rc.4 headless --patch lib/index.js (双跑 + 重启续连)", evidence: "零 Cordis 告警、实调真实 LLM 返回 RSI_R4_LIVE_AGENT_OK、重启复用同 tls-cert.json fingerprintSha256 实现 Guest 无感自动重连（#60/#61）。" },
+      { id: "wiki-lint", name: "领域知识库校验（wiki-lint）", status: "pass", badge: "PASS · 0 err / 0 warn", cmd: "node wiki/bin/wiki-lint.mjs", evidence: "EXIT_CODE=0 · 0 errors, 0 warnings（S5 V12B_WIKI_LINT 实测 #30）。" },
+      { id: "expert-check", name: "仓内专家技能校验（check.py）", status: "pass", badge: "PASS · status=pass", cmd: "python -B C:/Users/yuhang/.agents/skills/expert-thinking-distiller/scripts/check.py skills/dsh-live-share-expert", evidence: "EXIT_CODE=0 · status=pass（S5 V12C_SKILL_CHECK 实测 #30）。" },
+      { id: "playwright-ui", name: "Playwright 真实双 UI 交互与 390px 响应验收", status: "pass", badge: "PASS · 7/7 · 0 err", cmd: "verify_live_ui_and_workbench.py (Host Control + Guest Dialog + Workbench 1280/1440/390px)", evidence: "EXIT=0 · 真实配对/全量同步/上传 128×84 PNG+TXT 落盘 Host/一键急停 215.2ms (核心 1.204ms)/0 console & pageerror / 390×844 溢出 0px（#30）。" },
+      { id: "negative-self", name: "总验收脚本正向 + 阴性自证（--negative 故意失败）", status: "pass", badge: "PASS + NEG EXIT=1", cmd: "node scripts/verify-all.mjs && node scripts/verify-all.mjs --negative", evidence: "正向本机门禁全绿（V16_PHYSICAL_2PC 诚实标 skip）；--negative 稳定返回 EXIT=1 检出 NEG_DOC_BROKEN_LINK 与 NEG_UNIT_INTENTIONAL_FAIL（#30）。" }
+    ],
+    acMatrix: [
+      { id: "AC-01", dim: "双模式安装与零其他插件隔离", local: "PASS (#58/#59): 默认 mode:client，lib/client.js 零注 sessions，真机 DSH 0.3.0-rc.4 零告警挂载，陷阱触发 === 0", field: "PHYSICAL_2PC_PENDING: PC-B 真实 DSH 装第三方插件复测 0 触发" },
+      { id: "AC-02", dim: "LAN TOFU-TLS & Tailscale 连通", local: "PASS (#30/#60): 拒 0.0.0.0/::，排除 APIPA，真实 TLS + MITM 0 凭据拒绝 + 重启同 fingerprintSha256 续连", field: "PHYSICAL_2PC_PENDING: 两机 LAN + 激活 Tailscale 100.64.x P95<=500ms" },
+      { id: "AC-03", dim: "当前 Workspace 全量自动同步", local: "PASS (#30/#58): 既有历史立即可见，新建 <=2s 实时推送，真机 DSH 按 cwd 过滤且去除 system-reminder", field: "PHYSICAL_2PC_PENDING: 两机真实 workspace 历史与新建复核" },
+      { id: "AC-04", dim: "同等权限、打断与幂等去重", local: "PASS (#58/#60): 真机 DSH 实调真 LLM RSI_R4_LIVE_AGENT_OK、AbortSignal 打断、clientMsgId>=8 + 409 + abort() 回滚", field: "PHYSICAL_2PC_PENDING: 双机并发发言、打断与来源徽章实测" },
+      { id: "AC-05", dim: "多模态与文件持久化落盘 Host", local: "PASS (#30/#55): Playwright 真实 PNG+TXT 上传落盘 .dsh-live-inbox/<sid>/ 保留且断链不删，支持双文件名头", field: "PHYSICAL_2PC_PENDING: PC-B 剪贴板粘贴截图与拖拽文档实测" },
+      { id: "AC-06", dim: "断线补洞与 O(1) 背压保护", local: "PASS (#52/#55): 12/12 补洞 0 丢 0 复、O(1) 解析 64KiB@1B 32ms、256KiB event-ref + needsRefetch、慢消费驱逐无 OOM", field: "PHYSICAL_2PC_PENDING: 真实断 Wi-Fi 10s 后 <=5s 无感补齐" },
+      { id: "AC-07", dim: "跨区附件 403 与未授权拒绝", local: "PASS (#46/#58): 服务端 ID 解析禁伪造路径（403）、GET+HEAD no-store + CSP sandbox、未配对 401、缺版本头 426", field: "PHYSICAL_2PC_PENDING: 第三台未配对真实设备跨机探测 100% 拒绝" },
+      { id: "AC-08", dim: "8 类恶意上传样本 100% 拒斥", local: "PASS (#39/#46): ../、CON.txt、junction、ADS、>20MB、PNG 像素炸弹、可执行 SVG 全拒，被杀上传自动 unlink，源码 0 改动", field: "PHYSICAL_2PC_PENDING: 物理跨机运行恶意样本集后核查源码 git status" },
+      { id: "AC-09", dim: "全请求原子急停与阴性自证", local: "PASS (#30/#46): OPUS-01 悬停 REST 竞态 PoC 归零、PW 急停 215.2ms (核心 1.204ms)、--negative EXIT=1 自证通过", field: "PHYSICAL_2PC_PENDING: Host UI 红钮急停 <=1s 切断 Guest 屏幕" }
+    ],
+    deliverables: [
+      {
+        group: "核心产品与需求真源",
+        badge: "FROZEN_V1",
+        items: [
+          { label: "PRD.md", rel: "PRD.md", meta: "FROZEN_V1 · FR-01..10 & AC-01..09" },
+          { label: "USER_DECISIONS.md", rel: "USER_DECISIONS.md", meta: "G0–G8 SIGNED_OFF" },
+          { label: "VISION.md", rel: "VISION.md", meta: "架构定位与 INV-1..5" },
+          { label: "README.md", rel: "README.md", meta: "已更新 v1.0.0 终版总入口" }
+        ]
+      },
+      {
+        group: "SpecKit SDD 规格五件套（R2 终对齐）",
+        badge: "46/46 LINKS",
+        items: [
+          { label: "specs/001-dsh-live-share-v1/spec.md", rel: "specs/001-dsh-live-share-v1/spec.md", meta: "265L · 44176B · R2+RSI 对齐" },
+          { label: "specs/001-dsh-live-share-v1/plan.md", rel: "specs/001-dsh-live-share-v1/plan.md", meta: "204L · 20160B · R2+RSI 对齐" },
+          { label: "specs/001-dsh-live-share-v1/tasks.md", rel: "specs/001-dsh-live-share-v1/tasks.md", meta: "T01–T15 + B01–B11 全闭环" },
+          { label: "specs/001-dsh-live-share-v1/prompt-pro-brief.md", rel: "specs/001-dsh-live-share-v1/prompt-pro-brief.md", meta: "92L · 13172B" },
+          { label: "specs/001-dsh-live-share-v1/critical-prompt.md", rel: "specs/001-dsh-live-share-v1/critical-prompt.md", meta: "81L · 9584B" }
+        ]
+      },
+      {
+        group: "v1.0.0 手册、交接与会审账本（终版）",
+        badge: "IMMUTABLE v1.0.0",
+        items: [
+          { label: "deliverables/v1.0.0/PRODUCT-MANUAL.md", rel: "deliverables/v1.0.0/PRODUCT-MANUAL.md", meta: "S6 · 产品与双机上手手册" },
+          { label: "deliverables/v1.0.0/TECHNICAL-MANUAL.md", rel: "deliverables/v1.0.0/TECHNICAL-MANUAL.md", meta: "S6 · 深度架构、Cordis-4 与安全手册" },
+          { label: "deliverables/v1.0.0/HANDOFF.md", rel: "deliverables/v1.0.0/HANDOFF.md", meta: "S6 · 人类可懂终版交接报告" },
+          { label: "deliverables/v1.0.0/COUNCIL-REVIEW.md", rel: "deliverables/v1.0.0/COUNCIL-REVIEW.md", meta: "S4/S6 · 3/3 PASS 两轮收敛账本" },
+          { label: "deliverables/v1.0.0/workbench.html", rel: "deliverables/v1.0.0/workbench.html", meta: "S7 · 本离线交互工作台 (终版)" }
+        ]
+      },
+      {
+        group: "独立架构矢量图与实证证据目录",
+        badge: "SVG + EVIDENCE",
+        items: [
+          { label: "diagrams/dependency-graph.svg", rel: "deliverables/v1.0.0/diagrams/dependency-graph.svg", meta: "1400×780 · S0–S7 / T01–T16 / V01–V16" },
+          { label: "diagrams/session-plan.svg", rel: "deliverables/v1.0.0/diagrams/session-plan.svg", meta: "1400×680 · Wave 1→2→3→Field" },
+          { label: "diagrams/data-flow.svg", rel: "deliverables/v1.0.0/diagrams/data-flow.svg", meta: "1400×780 · Runtime & INV-1..6" },
+          { label: "evidence/verify-all.json", rel: "deliverables/v1.0.0/evidence/verify-all.json", meta: "S5 · 结构化总验收报告" },
+          { label: "evidence/verify-negative.json", rel: "deliverables/v1.0.0/evidence/verify-negative.json", meta: "S5 · --negative EXIT=1 阴性自证" },
+          { label: "evidence/host-control-live.png", rel: "deliverables/v1.0.0/evidence/host-control-live.png", meta: "S5 · Host 控制栏真浏览器截图" },
+          { label: "evidence/guest-dialog-live.png", rel: "deliverables/v1.0.0/evidence/guest-dialog-live.png", meta: "S5 · Guest 纯对话框实测截图" },
+          { label: "evidence/workbench-desktop.png", rel: "deliverables/v1.0.0/evidence/workbench-desktop.png", meta: "S5 · Workbench 桌面截屏" },
+          { label: "evidence/workbench-mobile.png", rel: "deliverables/v1.0.0/evidence/workbench-mobile.png", meta: "S5 · Workbench 390px 截屏" },
+          { label: "evidence/workbench-verify.json", rel: "deliverables/v1.0.0/evidence/workbench-verify.json", meta: "S5 · Workbench 自动化核验记录" }
+        ]
+      }
+    ]
+  };
+
+  const state = {
+    theme: "light",
+    progressFilter: "all",
+    selectedTask: "T12",
+    dagView: "dag",
+    selectedWave: "all",
+    selectedSession: "S7",
+    selectedBoundary: "INV-2"
+  };
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* ---------- Theme ---------- */
+  function applyTheme(mode) {
+    const next = mode === "toggle" ? (state.theme === "dark" ? "light" : "dark") : (mode === "dark" ? "dark" : "light");
+    state.theme = next;
+    document.documentElement.setAttribute("data-theme", next);
+    const txt = document.getElementById("themeText");
+    const icon = document.getElementById("themeIcon");
+    if (txt) txt.textContent = next === "dark" ? "浅色纸面" : "深色模式";
+    if (icon) icon.textContent = next === "dark" ? "☀" : "◐";
+    try { localStorage.setItem("dshls-wb-theme", next); } catch (_) {}
+    return next;
+  }
+
+  /* ---------- Panel 1: KPIs ---------- */
+  function renderKpis() {
+    const k = WORKBENCH_DATA.kpis;
+    const cards = [
+      {
+        label: "交付完成度 · DELIVERY %",
+        num: k.deliveryAfterPct.toFixed(1) + "%",
+        cls: "olive",
+        pill: k.deliveryDone + "/" + k.deliveryTotal + " 已交付",
+        pillCls: "olive",
+        before: "Before: " + k.deliveryBeforePct + "% (PRD 刚冻结)",
+        after: "After: T01–T15 + T16a 全部交付",
+        pct: k.deliveryAfterPct,
+        extraPct: (k.deliveryInProgress / k.deliveryTotal) * 100,
+        color: "var(--olive)",
+        extraColor: "var(--clay)",
+        foot: k.deliveryNote
+      },
+      {
+        label: "本机自动化 + 真机 DSH 验收 · LOCAL ACCEPT %",
+        num: k.localAcceptAfterPct.toFixed(1) + "%",
+        cls: "blue",
+        pill: "总验收诚实 " + k.overallAcceptPass + "/" + k.overallAcceptTotal + " (" + k.overallAcceptPct.toFixed(1) + "%)",
+        pillCls: "blue",
+        before: "Before: " + k.localAcceptBeforePct + "% (0 退出码)",
+        after: "After: 本机全绿 (38/38 + 3/3 PASS + RSI_R4)",
+        pct: k.localAcceptAfterPct,
+        extraPct: 0,
+        color: "var(--blue)",
+        extraColor: "var(--clay)",
+        foot: k.localAcceptNote
+      },
+      {
+        label: "物理第二台电脑实测 · PHYSICAL 2-PC %",
+        num: k.physicalAfterPct.toFixed(1) + "%",
+        cls: "rust",
+        pill: k.physicalPass + "/" + k.physicalTotal + " PHYSICAL_2PC_PENDING",
+        pillCls: "rust",
+        before: "Before: " + k.physicalBeforePct + "% (未联第二台机)",
+        after: "After: 严格单列分账，绝不用回环冒充",
+        pct: k.physicalAfterPct,
+        extraPct: 0,
+        color: "var(--rust)",
+        extraColor: "var(--rust)",
+        foot: k.physicalNote
+      }
+    ];
+
+    document.getElementById("kpiGrid").innerHTML = cards.map(c => {
+      const wMain = Math.max(0, Math.min(100, c.pct));
+      const wExtra = Math.max(0, Math.min(100 - wMain, c.extraPct));
+      return (
+        '<div class="kpi-card">' +
+          '<div class="kpi-top">' +
+            '<div><div class="kpi-label">' + esc(c.label) + '</div><div class="kpi-num ' + c.cls + '">' + esc(c.num) + '</div></div>' +
+            '<span class="pill ' + c.pillCls + '">' + esc(c.pill) + '</span>' +
+          '</div>' +
+          '<div class="kpi-delta"><span>' + esc(c.before) + '</span><span>→</span><span>' + esc(c.after) + '</span></div>' +
+          '<svg class="kpi-bar-svg" viewBox="0 0 300 18" aria-hidden="true">' +
+            '<rect x="0" y="3" width="300" height="12" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>' +
+            (wMain > 0 ? '<rect x="0" y="3" width="' + (wMain * 3).toFixed(1) + '" height="12" rx="6" fill="' + c.color + '"/>' : '') +
+            (wExtra > 0 ? '<rect x="' + (wMain * 3).toFixed(1) + '" y="3" width="' + (wExtra * 3).toFixed(1) + '" height="12" rx="3" fill="' + c.extraColor + '" opacity="0.72"/>' : '') +
+          '</svg>' +
+          '<div class="kpi-foot">' + esc(c.foot) + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    document.getElementById("proofStrip").innerHTML = WORKBENCH_DATA.quickStats.map(s => (
+      '<div class="mini-stat">' +
+        '<div class="ms-k">' + esc(s.k) + '</div>' +
+        '<div class="ms-v">' + esc(s.v) + '</div>' +
+        '<div class="ms-s">' + esc(s.s) + '</div>' +
+      '</div>'
+    )).join("");
+  }
+
+  /* ---------- Panel 2: Progress Charts & Waffle ---------- */
+  function taskMatchesFilter(t, filter) {
+    if (filter === "all") return true;
+    if (filter === "done") return t.status === "done";
+    if (filter === "todo") return t.status === "active" || t.status === "phaseA" || t.status === "pending";
+    if (filter === "blocking") return t.id === "T02" || t.id === "T13" || t.id === "T16";
+    if (filter === "questions") return t.id === "T16";
+    return true;
+  }
+
+  function renderProgress() {
+    const tasks = WORKBENCH_DATA.tasks;
+    const nDone = tasks.filter(t => t.status === "done").length;
+    const nActive = tasks.filter(t => t.status === "active").length;
+    const nPhaseA = tasks.filter(t => t.status === "phaseA").length;
+    const nPending = tasks.filter(t => t.status === "pending").length;
+    const nTodo = nActive + nPhaseA + nPending;
+    const nBlock = WORKBENCH_DATA.council.blockers.filter(b => b.severity === "BLOCKER" && b.r2 !== "已解决").length;
+    const nWarn = WORKBENCH_DATA.blockingItems.filter(x => x.level !== "RESOLVED").length;
+    const nQ = WORKBENCH_DATA.questions.length;
+
+    const total = tasks.length || 1;
+    const segs = [
+      { label: "已完成 Done", count: nDone, fill: "var(--olive)", text: "#FFFFFF" },
+      { label: "Wave 2 并行中", count: nActive, fill: "var(--clay)", text: "#FFFFFF" },
+      { label: "Phase A 就绪", count: nPhaseA, fill: "var(--blue)", text: "#FFFFFF" },
+      { label: "待提交/物理双机", count: nPending, fill: "var(--rust)", text: "#FFFFFF" }
+    ];
+    let curX = 0;
+    const barParts = segs.map(s => {
+      const w = (s.count / total) * 1000;
+      const x = curX;
+      curX += w;
+      if (w <= 0) return "";
+      const pct = Math.round((s.count / total) * 100);
+      return (
+        '<rect x="' + x.toFixed(1) + '" y="8" width="' + Math.max(0, w - 2).toFixed(1) + '" height="34" rx="6" fill="' + s.fill + '"/>' +
+        (w >= 62 ? '<text x="' + (x + w / 2).toFixed(1) + '" y="30" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="' + s.text + '">' + s.count + ' (' + pct + '%)</text>' : '')
+      );
+    }).join("");
+    document.getElementById("stackedBarSvg").innerHTML =
+      '<rect x="0" y="8" width="1000" height="34" rx="6" fill="var(--surface)"/>' + barParts;
+
+    document.getElementById("stackedLegend").innerHTML = segs.map(s => (
+      '<span class="lg-item"><span class="lg-swatch" style="background:' + s.fill + '"></span>' + esc(s.label) + '：<strong>' + s.count + '</strong></span>'
+    )).join("") +
+    '<span class="lg-item"><span class="lg-swatch" style="background:var(--amber)"></span>待确认 Questions：<strong>' + nQ + '</strong></span>';
+
+    const filters = [
+      { id: "all", label: "全部", count: tasks.length },
+      { id: "done", label: "已完成 Done", count: nDone },
+      { id: "todo", label: "待实机 Todo", count: nTodo },
+      { id: "blocking", label: "阻塞项 Blocking", count: nBlock + "/" + nWarn },
+      { id: "questions", label: "待确认 Questions", count: nQ }
+    ];
+    document.getElementById("progressFilters").innerHTML = filters.map(f => (
+      '<button type="button" class="tab-btn' + (state.progressFilter === f.id ? ' active' : '') + '" data-pfilter="' + f.id + '">' +
+        esc(f.label) + '<span class="tab-count">' + esc(f.count) + '</span>' +
+      '</button>'
+    )).join("");
+
+    const iconMap = { done: "✓", active: "◐", phaseA: "◆", pending: "⧗" };
+    document.getElementById("waffleGrid").innerHTML = tasks.map(t => {
+      const match = taskMatchesFilter(t, state.progressFilter);
+      const sel = state.selectedTask === t.id;
+      return (
+        '<button type="button" class="waffle-cell st-' + t.status + (sel ? ' selected' : '') + (!match ? ' dimmed' : '') + '" data-task="' + t.id + '">' +
+          '<div class="wc-head"><span class="wc-id">' + esc(t.id) + ' · ' + esc(t.session) + '</span><span class="wc-icon">' + iconMap[t.status] + '</span></div>' +
+          '<div class="wc-title">' + esc(t.title) + '</div>' +
+          '<div class="wc-meta">' + esc(t.checkId) + '</div>' +
+        '</button>'
+      );
+    }).join("");
+
+    const selTask = tasks.find(t => t.id === state.selectedTask) || tasks[0];
+    const stPill = {
+      done: '<span class="pill olive">✓ DONE（本机已验证）</span>',
+      active: '<span class="pill clay">◐ IN PROGRESS（Wave 2）</span>',
+      phaseA: '<span class="pill blue">◆ PHASE A DONE</span>',
+      pending: '<span class="pill rust">⧗ PENDING / PHYSICAL_2PC</span>'
+    }[selTask.status];
+
+    document.getElementById("taskInspector").innerHTML =
+      '<div class="detail-banner-head">' +
+        '<h3>' + esc(selTask.id) + ' · ' + esc(selTask.title) + '</h3>' +
+        stPill +
+      '</div>' +
+      '<div class="kv-list">' +
+        '<div class="kv-k">会话 / 角色</div><div class="kv-v"><code>' + esc(selTask.session) + '</code> · ' + esc(selTask.owner) + '（' + esc(selTask.wave) + '）</div>' +
+        '<div class="kv-k">FR / AC</div><div class="kv-v">' + esc(selTask.frAc) + '</div>' +
+        '<div class="kv-k">Check ID</div><div class="kv-v"><span class="code-chip">' + esc(selTask.checkId) + '</span></div>' +
+        '<div class="kv-k">验收命令</div><div class="kv-v"><span class="code-chip">' + esc(selTask.cmd) + '</span></div>' +
+        '<div class="kv-k">归属产物</div><div class="kv-v">' + selTask.files.map(f => '<span class="code-chip">' + esc(f) + '</span>').join("") + '</div>' +
+        '<div class="kv-k">本机证据</div><div class="kv-v">' + esc(selTask.localProof) + '</div>' +
+        '<div class="kv-k">真机边界</div><div class="kv-v">' + esc(selTask.fieldNote) + '</div>' +
+      '</div>';
+
+    document.getElementById("bqCards").innerHTML =
+      '<div class="bq-card">' +
+        '<h4><span>阻塞与门禁警示（Blocking）</span><span class="pill ' + (nBlock > 0 ? 'rust' : 'amber') + '">' + nBlock + ' Blocker · ' + nWarn + ' 门禁提示</span></h4>' +
+        '<ul class="bq-list">' +
+          WORKBENCH_DATA.blockingItems.map(b => '<li><span class="code-chip">' + esc(b.level) + '</span> <em>' + esc(b.title) + '</em> — ' + esc(b.detail) + '</li>').join("") +
+        '</ul>' +
+      '</div>' +
+      '<div class="bq-card">' +
+        '<h4><span>待确认事项（Open Questions）</span><span class="pill blue">' + nQ + ' 项待拍板/真机确认</span></h4>' +
+        '<ul class="bq-list">' +
+          WORKBENCH_DATA.questions.map(q => '<li><span class="code-chip">' + esc(q.id) + '</span> <em>' + esc(q.title) + '</em> — ' + esc(q.detail) + '</li>').join("") +
+        '</ul>' +
+      '</div>';
+  }
+
+  /* ---------- Panel 3: Interactive DAG & Waves ---------- */
+  function renderDagState() {
+    const dagSvg = document.getElementById("dagSvg");
+    const waveSvg = document.getElementById("waveSvg");
+    dagSvg.style.display = state.dagView === "dag" ? "block" : "none";
+    waveSvg.style.display = state.dagView === "waves" ? "block" : "none";
+
+    document.querySelectorAll("[data-dagview]").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-dagview") === state.dagView);
+    });
+    document.querySelectorAll("[data-wave]").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-wave") === state.selectedWave);
+    });
+
+    const sInfo = WORKBENCH_DATA.sessions[state.selectedSession];
+    const nodes = dagSvg.querySelectorAll(".svg-node");
+    const edges = dagSvg.querySelectorAll(".svg-edge");
+
+    if (state.selectedWave !== "all") {
+      nodes.forEach(n => {
+        const w = n.getAttribute("data-wave");
+        n.classList.toggle("is-dimmed", w !== state.selectedWave);
+        n.classList.toggle("is-active", w === state.selectedWave);
+        n.classList.remove("is-related");
+      });
+      edges.forEach(e => {
+        const f = e.getAttribute("data-from");
+        const t = e.getAttribute("data-to");
+        const fW = WORKBENCH_DATA.sessions[f] && WORKBENCH_DATA.sessions[f].wave;
+        const tW = WORKBENCH_DATA.sessions[t] && WORKBENCH_DATA.sessions[t].wave;
+        const hit = fW === state.selectedWave || tW === state.selectedWave;
+        e.classList.toggle("is-dimmed", !hit);
+        e.classList.toggle("is-related", hit);
+      });
+      waveSvg.querySelectorAll("[data-wave-band]").forEach(b => {
+        const match = b.getAttribute("data-wave-band") === state.selectedWave;
+        b.classList.toggle("is-dimmed", !match);
+        b.classList.toggle("is-active", match);
+      });
+      document.getElementById("dagActiveLabel").textContent = "波次过滤：" + state.selectedWave;
+    } else if (sInfo) {
+      const related = new Set([state.selectedSession]);
+      sInfo.upstream.forEach(u => related.add(u.split(" ")[0]));
+      sInfo.downstream.forEach(d => related.add(d));
+      nodes.forEach(n => {
+        const id = n.getAttribute("data-session");
+        n.classList.toggle("is-active", id === state.selectedSession);
+        n.classList.toggle("is-related", related.has(id) && id !== state.selectedSession);
+        n.classList.toggle("is-dimmed", !related.has(id));
+      });
+      edges.forEach(e => {
+        const f = e.getAttribute("data-from");
+        const t = e.getAttribute("data-to");
+        const hit = f === state.selectedSession || t === state.selectedSession;
+        e.classList.toggle("is-related", hit);
+        e.classList.toggle("is-dimmed", !hit);
+      });
+      waveSvg.querySelectorAll("[data-wave-band]").forEach(b => {
+        b.classList.remove("is-dimmed", "is-active");
+      });
+      document.getElementById("dagActiveLabel").textContent = "已聚焦节点：" + sInfo.name + "（高亮直接上下游）";
+    }
+
+    const inspect = sInfo || WORKBENCH_DATA.sessions.S7;
+    document.getElementById("sessionInspector").innerHTML =
+      '<div class="detail-banner-head">' +
+        '<h3>' + esc(inspect.name) + '</h3>' +
+        '<span class="pill blue">' + esc(inspect.wave) + ' · ' + esc(inspect.status) + '</span>' +
+      '</div>' +
+      '<div class="detail-grid">' +
+        '<div class="detail-col"><div class="dc-k">任务与检查编号</div>' +
+          '<div>Tasks: ' + inspect.tasks.map(x => '<span class="code-chip">' + esc(x) + '</span>').join("") + '</div>' +
+          '<div style="margin-top:4px">Checks: ' + inspect.checks.map(x => '<span class="code-chip">' + esc(x) + '</span>').join("") + '</div>' +
+        '</div>' +
+        '<div class="detail-col"><div class="dc-k">上下游依赖关系</div>' +
+          '<div>上游依赖：' + (inspect.upstream.length ? inspect.upstream.map(esc).join(", ") : "无（起点）") + '</div>' +
+          '<div style="margin-top:4px">下游解耦：' + (inspect.downstream.length ? inspect.downstream.map(esc).join(", ") : "无（终点签收）") + '</div>' +
+        '</div>' +
+        '<div class="detail-col"><div class="dc-k">独占归属文件与门禁</div>' +
+          '<div>' + inspect.files.map(f => '<span class="code-chip">' + esc(f) + '</span>').join("") + '</div>' +
+          '<div style="margin-top:6px;color:var(--muted)">' + esc(inspect.gate) + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------- Panel 4: Interactive Architecture & Trust Boundaries ---------- */
+  function renderArch() {
+    document.getElementById("invPills").innerHTML = WORKBENCH_DATA.invariants.map(inv => (
+      '<button type="button" class="chip-btn' + (state.selectedBoundary === inv.id ? ' active' : '') + '" data-boundary="' + inv.id + '">' +
+        esc(inv.id) + ' · ' + esc(inv.name) +
+      '</button>'
+    )).join("");
+
+    document.getElementById("frPills").innerHTML = WORKBENCH_DATA.frs.map(fr => (
+      '<button type="button" class="chip-btn blue-active' + (state.selectedBoundary === fr.id ? ' active' : '') + '" data-boundary="' + fr.id + '">' +
+        esc(fr.id) + ' ' + esc(fr.name) +
+      '</button>'
+    )).join("");
+
+    const inv = WORKBENCH_DATA.invariants.find(x => x.id === state.selectedBoundary);
+    const fr = WORKBENCH_DATA.frs.find(x => x.id === state.selectedBoundary);
+    const nodeObj = WORKBENCH_DATA.archNodes[state.selectedBoundary];
+
+    let hiNodes = [];
+    let html = "";
+    if (inv) {
+      hiNodes = inv.nodes;
+      html =
+        '<div class="detail-banner-head">' +
+          '<h3>' + esc(inv.id) + '（' + esc(inv.rl) + '）· ' + esc(inv.name) + '</h3>' +
+          '<span class="pill rust">不可妥协红线</span>' +
+        '</div>' +
+        '<div class="detail-grid">' +
+          '<div class="detail-col"><div class="dc-k">拦截威胁（Failure Case）</div>' + esc(inv.threat) + '</div>' +
+          '<div class="detail-col"><div class="dc-k">强制执行机制</div>' + esc(inv.mechanism) + '</div>' +
+          '<div class="detail-col"><div class="dc-k">自动化实证结果</div>' + esc(inv.proof) + '</div>' +
+        '</div>';
+    } else if (fr) {
+      hiNodes = fr.nodes;
+      html =
+        '<div class="detail-banner-head">' +
+          '<h3>' + esc(fr.id) + ' · ' + esc(fr.name) + '</h3>' +
+          '<span class="pill blue">功能规格契约</span>' +
+        '</div>' +
+        '<div class="detail-grid">' +
+          '<div class="detail-col"><div class="dc-k">涉及架构模块</div>' + fr.nodes.map(n => '<span class="code-chip">' + esc(n) + '</span>').join("") + '</div>' +
+          '<div class="detail-col"><div class="dc-k">协议与实现落地</div>' + esc(fr.mechanism) + '</div>' +
+          '<div class="detail-col"><div class="dc-k">验收状态</div>' + esc(fr.proof) + '</div>' +
+        '</div>';
+    } else if (nodeObj) {
+      hiNodes = [state.selectedBoundary];
+      html =
+        '<div class="detail-banner-head">' +
+          '<h3>' + esc(nodeObj.title) + '</h3>' +
+          '<span class="pill olive">' + esc(nodeObj.inv) + '</span>' +
+        '</div>' +
+        '<div class="detail-grid">' +
+          '<div class="detail-col"><div class="dc-k">职责与边界</div>' + esc(nodeObj.summary) + '</div>' +
+          '<div class="detail-col"><div class="dc-k">安全约束映射</div>' + esc(nodeObj.inv) + '</div>' +
+          '<div class="detail-col"><div class="dc-k">实证测试覆盖</div>' + esc(nodeObj.proof) + '</div>' +
+        '</div>';
+    }
+
+    const hiSet = new Set(hiNodes);
+    document.querySelectorAll("#archSvg .arch-box").forEach(el => {
+      const id = el.getAttribute("data-arch");
+      el.classList.toggle("is-hi", hiSet.has(id));
+      el.classList.toggle("is-dimmed", hiSet.size > 0 && !hiSet.has(id));
+    });
+    document.getElementById("archInspector").innerHTML = html;
+  }
+
+  /* ---------- Panel 5: 3-Council ---------- */
+  function renderCouncil() {
+    const c = WORKBENCH_DATA.council;
+    document.getElementById("councilOverallPill").textContent = c.overallStatus;
+    document.getElementById("councilR2Badge").textContent = c.r2Status;
+
+    document.getElementById("councilSeats").innerHTML = c.seats.map(s => {
+      const r1Cls = s.r1Verdict === "BLOCK" ? "rust" : (s.r1Verdict === "PASS" ? "olive" : "clay");
+      const r2Cls = s.r2Verdict === "PASS" ? "olive" : (s.r2Verdict === "BLOCK" ? "rust" : "blue");
+      return (
+        '<div class="seat-card">' +
+          '<div class="seat-head">' +
+            '<div><div class="seat-role">' + esc(s.seat) + ' · ' + esc(s.agent) + '</div><div class="seat-model">' + esc(s.model) + '</div></div>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">' +
+              '<span class="pill ' + r1Cls + '">R1: ' + esc(s.r1Verdict) + '</span>' +
+              '<span class="pill ' + r2Cls + '">R2: ' + esc(s.r2Verdict) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="seat-scope">' + esc(s.focus) + '</div>' +
+          '<div class="seat-files">审查靶面：' + esc(s.files) + '</div>' +
+          '<div class="kpi-delta"><span>收敛记录：<strong>' + esc(s.findingsCount) + '</strong></span></div>' +
+        '</div>'
+      );
+    }).join("");
+
+    const tbody = document.getElementById("councilBlockerTbody");
+    if (!c.blockers.length) {
+      tbody.innerHTML =
+        '<tr>' +
+          '<td><code>PENDING-R1</code></td>' +
+          '<td>Opus 5.5 / Sonnet 5.5 / Hydrogen</td>' +
+          '<td><span class="pill clay">BLIND R1 RUNNING</span></td>' +
+          '<td>三席正在 Wave 2 独立盲审。</td>' +
+          '<td><span class="pill blue">待 Round 2 对账</span></td>' +
+        '</tr>';
+    } else {
+      tbody.innerHTML = c.blockers.map(b => {
+        const sevCls = b.severity === "BLOCKER" ? "rust" : "amber";
+        const r2Cls = b.r2 === "已解决" ? "olive" : (b.r2 === "未解决" ? "rust" : "blue");
+        return (
+          '<tr>' +
+            '<td><code>' + esc(b.id) + '</code></td>' +
+            '<td>' + esc(b.seat) + '</td>' +
+            '<td><span class="pill ' + sevCls + '">' + esc(b.severity) + '</span></td>' +
+            '<td><code>' + esc(b.location) + '</code> — ' + esc(b.detail) + '</td>' +
+            '<td><span class="pill ' + r2Cls + '">' + esc(b.r2) + '</span>' + (b.r2Note ? ' <span style="color:var(--muted)">' + esc(b.r2Note) + '</span>' : '') + '</td>' +
+          '</tr>'
+        );
+      }).join("");
+    }
+
+    const resBox = document.getElementById("residualBacklogBox");
+    if (resBox && Array.isArray(c.residualsV11)) {
+      resBox.innerHTML =
+        '<h4><span>v1.1 追踪非阻断项清单（Residual Non-Blockers Backlog）</span><span class="pill blue">' + c.residualsV11.length + ' 项明确入池 · 0 阻断遗留</span></h4>' +
+        '<ul class="bq-list">' +
+          c.residualsV11.map(r => '<li><span class="code-chip">' + esc(r.id) + ' · ' + esc(r.owner) + '</span> ' + esc(r.text) + '</li>').join("") +
+        '</ul>';
+    }
+  }
+
+  /* ---------- Panel 6: Verification Proof & Deliverables Hub ---------- */
+  function renderProofAndHub() {
+    document.getElementById("suitesGrid").innerHTML = WORKBENCH_DATA.suites.map(s => {
+      const pCls = s.status === "pass" ? "olive" : (s.status === "fail" ? "rust" : "clay");
+      return (
+        '<div class="suite-card">' +
+          '<div class="suite-head">' +
+            '<span class="suite-name">' + esc(s.name) + '</span>' +
+            '<span class="pill ' + pCls + '">' + esc(s.badge) + '</span>' +
+          '</div>' +
+          '<div class="suite-cmd">' + esc(s.cmd) + '</div>' +
+          '<div class="suite-ev">' + esc(s.evidence) + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    document.getElementById("acMatrixTbody").innerHTML = WORKBENCH_DATA.acMatrix.map(row => (
+      '<tr>' +
+        '<td><code>' + esc(row.id) + '</code></td>' +
+        '<td>' + esc(row.dim) + '</td>' +
+        '<td><span class="pill olive" style="margin-right:6px">LOCAL</span>' + esc(row.local) + '</td>' +
+        '<td><span class="pill rust" style="margin-right:6px">2-PC</span>' + esc(row.field) + '</td>' +
+      '</tr>'
+    )).join("");
+
+    document.getElementById("deliverablesHub").innerHTML = WORKBENCH_DATA.deliverables.map(g => (
+      '<div class="hub-group">' +
+        '<h3><span>' + esc(g.group) + '</span><span class="pill blue">' + esc(g.badge) + '</span></h3>' +
+        '<ul class="file-links">' +
+          g.items.map(it => {
+            const href = REPO_URL + "/" + it.rel;
+            return '<li><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(it.label) + '</a><span class="file-meta">' + esc(it.meta) + '</span></li>';
+          }).join("") +
+        '</ul>' +
+      '</div>'
+    )).join("");
+
+    document.getElementById("footerMeta").textContent = WORKBENCH_DATA.phaseLabel;
+  }
+
+  function renderAll() {
+    renderKpis();
+    renderProgress();
+    renderDagState();
+    renderArch();
+    renderCouncil();
+    renderProofAndHub();
+  }
+
+  /* ---------- Event Wiring ---------- */
+  document.addEventListener("click", function (ev) {
+    const themeBtn = ev.target.closest("#themeToggle");
+    if (themeBtn) { applyTheme("toggle"); return; }
+
+    const pf = ev.target.closest("[data-pfilter]");
+    if (pf) {
+      state.progressFilter = pf.getAttribute("data-pfilter");
+      renderProgress();
+      return;
+    }
+
+    const wc = ev.target.closest("[data-task]");
+    if (wc) {
+      state.selectedTask = wc.getAttribute("data-task");
+      renderProgress();
+      return;
+    }
+
+    const dv = ev.target.closest("[data-dagview]");
+    if (dv) {
+      state.dagView = dv.getAttribute("data-dagview");
+      renderDagState();
+      return;
+    }
+
+    const sn = ev.target.closest("[data-session]");
+    if (sn) {
+      state.selectedWave = "all";
+      state.selectedSession = sn.getAttribute("data-session");
+      renderDagState();
+      return;
+    }
+
+    const wb = ev.target.closest("button[data-wave]");
+    if (wb) {
+      state.selectedWave = wb.getAttribute("data-wave");
+      renderDagState();
+      return;
+    }
+
+    const band = ev.target.closest("[data-wave-band]");
+    if (band) {
+      const w = band.getAttribute("data-wave-band");
+      state.selectedWave = state.selectedWave === w ? "all" : w;
+      renderDagState();
+      return;
+    }
+
+    const bp = ev.target.closest("[data-boundary]");
+    if (bp) {
+      state.selectedBoundary = bp.getAttribute("data-boundary");
+      renderArch();
+      return;
+    }
+
+    const ab = ev.target.closest("[data-arch]");
+    if (ab) {
+      state.selectedBoundary = ab.getAttribute("data-arch");
+      renderArch();
+      return;
+    }
+
+    const cp = ev.target.closest("[data-copy]");
+    if (cp) {
+      const text = cp.getAttribute("data-copy");
+      const orig = cp.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          cp.textContent = "已复制 ✓";
+          setTimeout(function () { cp.textContent = orig; }, 1400);
+        }).catch(function () {
+          cp.textContent = "请手动复制";
+          setTimeout(function () { cp.textContent = orig; }, 1400);
+        });
+      } else {
+        cp.textContent = "已就绪";
+        setTimeout(function () { cp.textContent = orig; }, 1200);
+      }
+    }
+  });
+
+  /* ---------- Playwright Verification Helper ---------- */
+  window.__WORKBENCH__ = {
+    version: WORKBENCH_DATA.version,
+    data: WORKBENCH_DATA,
+    getSummary: function () {
+      const k = WORKBENCH_DATA.kpis;
+      return {
+        version: WORKBENCH_DATA.version,
+        deliveryPct: k.deliveryAfterPct,
+        localAcceptPct: k.localAcceptAfterPct,
+        overallAcceptPct: k.overallAcceptPct,
+        physical2PcPct: k.physicalAfterPct,
+        tasksTotal: WORKBENCH_DATA.tasks.length,
+        tasksDone: WORKBENCH_DATA.tasks.filter(t => t.status === "done").length,
+        openBlockers: WORKBENCH_DATA.council.blockers.filter(b => b.severity === "BLOCKER" && b.r2 !== "已解决").length,
+        councilPassCount: WORKBENCH_DATA.council.seats.filter(s => s.r2Verdict === "PASS").length,
+        activeFilter: state.progressFilter,
+        selectedTask: state.selectedTask,
+        dagView: state.dagView,
+        selectedWave: state.selectedWave,
+        selectedSession: state.selectedSession,
+        selectedBoundary: state.selectedBoundary,
+        theme: state.theme
+      };
+    },
+    setTheme: function (mode) { return applyTheme(mode); },
+    setProgressFilter: function (filter) {
+      state.progressFilter = filter;
+      renderProgress();
+      return state.progressFilter;
+    },
+    selectTask: function (taskId) {
+      state.selectedTask = taskId;
+      renderProgress();
+      return state.selectedTask;
+    },
+    setDagView: function (view) {
+      state.dagView = view === "waves" ? "waves" : "dag";
+      renderDagState();
+      return state.dagView;
+    },
+    selectWave: function (waveId) {
+      state.selectedWave = waveId;
+      renderDagState();
+      return state.selectedWave;
+    },
+    selectSession: function (sessionId) {
+      state.selectedWave = "all";
+      state.selectedSession = sessionId;
+      renderDagState();
+      return state.selectedSession;
+    },
+    selectBoundary: function (id) {
+      state.selectedBoundary = id;
+      renderArch();
+      return state.selectedBoundary;
+    },
+    checkZeroExternal: function () {
+      const externalLinks = Array.from(document.querySelectorAll("link[href], script[src], img[src], iframe[src]"))
+        .map(el => el.getAttribute("href") || el.getAttribute("src") || "")
+        .filter(u => /^https?:\/\//i.test(u) || /^\/\//.test(u));
+      const styleTags = document.querySelectorAll("style").length;
+      const scriptTags = document.querySelectorAll("script").length;
+      return {
+        ok: externalLinks.length === 0 && styleTags === 1 && scriptTags === 1,
+        externalLinks: externalLinks,
+        styleTags: styleTags,
+        scriptTags: scriptTags
+      };
+    },
+    checkLayoutOverflow: function () {
+      const sw = document.documentElement.scrollWidth;
+      const iw = window.innerWidth;
+      return { scrollWidth: sw, innerWidth: iw, overflowPx: Math.max(0, sw - iw) };
+    },
+    getLinks: function () {
+      return Array.from(document.querySelectorAll("#deliverablesHub a")).map(a => ({
+        label: a.textContent,
+        href: a.getAttribute("href")
+      }));
+    },
+    refreshData: function (patch) {
+      if (patch && typeof patch === "object") {
+        Object.keys(patch).forEach(function (key) {
+          if (patch[key] && typeof patch[key] === "object" && !Array.isArray(patch[key]) && WORKBENCH_DATA[key] && !Array.isArray(WORKBENCH_DATA[key])) {
+            Object.assign(WORKBENCH_DATA[key], patch[key]);
+          } else {
+            WORKBENCH_DATA[key] = patch[key];
+          }
+        });
+        window.__WORKBENCH__.version = WORKBENCH_DATA.version;
+        renderAll();
+      }
+      return window.__WORKBENCH__.getSummary();
+    }
+  };
+
+  try {
+    const saved = localStorage.getItem("dshls-wb-theme");
+    if (saved === "dark" || saved === "light") applyTheme(saved);
+  } catch (_) {}
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
