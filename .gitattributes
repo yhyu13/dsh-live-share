@@ -1,0 +1,2 @@
+# Keep line endings stable across Windows hosts and CI.
+* text=auto eol=lf

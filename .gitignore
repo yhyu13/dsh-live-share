@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Logs & temporary artifacts
+*.log
+*.tmp
+tmp/
+_fix*
+_debug*
+_fixture*
+spikes/
+
+# OS & Python cache
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Runtime Guest upload quarantine (future plugin data, never commit)
+.dsh-live-inbox/
