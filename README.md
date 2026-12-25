@@ -25,6 +25,7 @@
 | [USER_DECISIONS.md](./USER_DECISIONS.md) | 面向用户的决策收口清单（`G0–G8`），包含方案权衡、可证伪反例、历史草稿溯源及极速回复模板 | `PENDING_USER_SIGN_OFF`（待用户拍板） |
 | [wiki/README.md](./wiki/README.md) | 按 `YuHang-OpenLLMWiki` 模板构建的领域专家知识库（`raw/documents/` 原始专家档案、`entity/`、`synthesis/`、`conclusion/` 与 `wiki-lint`） | 已通过 `wiki-lint` 校验 |
 | [skills/dsh-live-share-expert/SKILL.md](./skills/dsh-live-share-expert/SKILL.md) | 基于 `expert-thinking-distiller` 从知识库萃取的本仓专属专家技能与[专家术语表](./skills/dsh-live-share-expert/references/glossary.md) | 结构就绪（`check.py` 通过；能力增益未测） |
+| [docs/explainer/dsh-live-share-explainer-and-decisions.html](./docs/explainer/dsh-live-share-explainer-and-decisions.html) | 单文件离线白话图解、4 个两机翻车模拟、提示词组装器与 `G0–G8` 互动拍板页（配套 [prompt-pro-brief.md](./docs/explainer/prompt-pro-brief.md) 与 [critical-prompt.md](./docs/explainer/critical-prompt.md)） | 已通过 Playwright 交互与负例验收 |
 
 ## 下一步
 

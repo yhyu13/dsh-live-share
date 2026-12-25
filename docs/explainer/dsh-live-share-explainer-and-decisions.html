@@ -1,0 +1,1858 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsh-live-share · 一眼看懂我们做了什么 + 提示词方法 + G0–G8 互动拍板</title>
+<style>
+:root {
+  --ivory: #FAF9F5;
+  --paper: #FFFFFF;
+  --oat: #F1ECE1;
+  --oat-2: #E6DFD0;
+  --slate: #141413;
+  --ink: #2C2B28;
+  --muted: #66645D;
+  --line: #DCD7CA;
+  --clay: #D97757;
+  --clay-d: #B85C3E;
+  --clay-soft: #FBECE6;
+  --olive: #3F6B43;
+  --olive-soft: #E9F3EA;
+  --sky: #2D5F8B;
+  --sky-soft: #E8F1F8;
+  --danger: #B42318;
+  --danger-soft: #FDECEC;
+  --amber: #9A5B13;
+  --amber-soft: #FDF3E2;
+  --shadow: 0 1px 2px rgba(20, 20, 19, 0.05), 0 8px 24px rgba(20, 20, 19, 0.04);
+  --serif: ui-serif, "Songti SC", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+body[data-theme="dark"] {
+  --ivory: #141311;
+  --paper: #1D1B18;
+  --oat: #26231F;
+  --oat-2: #322E28;
+  --slate: #F3EFE6;
+  --ink: #DDD7CB;
+  --muted: #A39D91;
+  --line: #36322B;
+  --clay: #E58A6A;
+  --clay-d: #F1A387;
+  --clay-soft: #36221B;
+  --olive: #77B97D;
+  --olive-soft: #1B2C1D;
+  --sky: #7FB3E3;
+  --sky-soft: #182735;
+  --danger: #F47A70;
+  --danger-soft: #351A18;
+  --amber: #E9B063;
+  --amber-soft: #312515;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+* { box-sizing: border-box; }
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+/* Subtle ambient editorial warmth */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.ambient-orb {
+  position: absolute;
+  width: 58vw;
+  height: 58vw;
+  max-width: 760px;
+  max-height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(217, 119, 87, 0.08) 0%, rgba(217, 119, 87, 0) 68%);
+  top: -18vw;
+  right: -12vw;
+  animation: slowDrift 18s ease-in-out infinite alternate;
+}
+.ambient-orb.b {
+  width: 48vw;
+  height: 48vw;
+  top: auto;
+  right: auto;
+  bottom: -16vw;
+  left: -10vw;
+  background: radial-gradient(circle, rgba(63, 107, 67, 0.06) 0%, rgba(63, 107, 67, 0) 70%);
+  animation-duration: 24s;
+}
+@keyframes slowDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-28px, 22px, 0) scale(1.06); }
+}
+@keyframes dashFlow {
+  to { stroke-dashoffset: -36; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 2.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb, .flow-line { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* Sticky topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--ivory) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--slate);
+  font-weight: 600;
+}
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--clay);
+  display: inline-block;
+}
+.nav-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: border-color 140ms, color 140ms, background 140ms;
+}
+.nav-links a:hover {
+  color: var(--slate);
+  border-color: var(--line);
+  background: var(--paper);
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pill-status {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--oat);
+  color: var(--slate);
+  border: 1px solid var(--line);
+}
+
+button {
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--slate);
+  transition: border-color 140ms, background 140ms, transform 80ms;
+}
+button:hover { border-color: var(--clay); }
+button:active { transform: translateY(1px); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+button.primary {
+  background: var(--slate);
+  color: var(--ivory);
+  border-color: var(--slate);
+}
+button.primary:hover { background: var(--clay-d); border-color: var(--clay-d); color: #fff; }
+button.clay {
+  background: var(--clay);
+  color: #fff;
+  border-color: var(--clay);
+}
+button.clay:hover { background: var(--clay-d); border-color: var(--clay-d); }
+button.active-tab {
+  background: var(--slate);
+  color: var(--ivory);
+  border-color: var(--slate);
+}
+button.copied {
+  background: var(--olive) !important;
+  border-color: var(--olive) !important;
+  color: #fff !important;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 36px 20px 100px;
+}
+section {
+  margin-bottom: 56px;
+  scroll-margin-top: 76px;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+h1, h2, h3 {
+  font-family: var(--serif);
+  color: var(--slate);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 0 0 12px;
+}
+h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.16; }
+h1 em { font-style: italic; color: var(--clay); }
+h2 { font-size: clamp(22px, 2.8vw, 30px); line-height: 1.24; }
+h3 { font-size: 18px; line-height: 1.35; }
+.lead {
+  font-size: 16px;
+  color: var(--ink);
+  max-width: 780px;
+  margin: 0 0 22px;
+}
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card.soft { background: var(--oat); box-shadow: none; }
+.mono { font-family: var(--mono); }
+code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  background: var(--oat);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--oat);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.chip.ok { background: var(--olive-soft); color: var(--olive); border-color: color-mix(in srgb, var(--olive) 38%, transparent); }
+.chip.danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 38%, transparent); }
+.chip.sky { background: var(--sky-soft); color: var(--sky); border-color: color-mix(in srgb, var(--sky) 38%, transparent); }
+.chip.amber { background: var(--amber-soft); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 38%, transparent); }
+.chip.clay { background: var(--clay-soft); color: var(--clay-d); border-color: color-mix(in srgb, var(--clay) 42%, transparent); }
+
+/* Hero KPI strip */
+.hero-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 24px;
+}
+.kpi {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 18px 16px;
+  box-shadow: var(--shadow);
+}
+.kpi-num {
+  font-family: var(--serif);
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--slate);
+  margin-bottom: 6px;
+}
+.kpi-num.accent { color: var(--clay); }
+.kpi-title { font-weight: 600; font-size: 14px; color: var(--slate); margin-bottom: 3px; }
+.kpi-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+/* Interactive Pipeline Map */
+.pipeline-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.pipeline-svg-wrap svg {
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  display: block;
+}
+.pipe-node { cursor: pointer; transition: opacity 150ms; }
+.pipe-node:focus { outline: none; }
+.pipe-node:focus-visible rect { stroke: var(--clay); stroke-width: 2.8; }
+.pipe-node rect { transition: stroke 160ms, fill 160ms, stroke-width 160ms; }
+.pipe-node:hover rect { stroke: var(--clay); stroke-width: 2.2; }
+.pipe-detail {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--oat);
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+}
+.detail-kv { display: grid; gap: 8px; }
+.detail-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Trap Simulator */
+.sim-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.mode-switch {
+  display: inline-flex;
+  background: var(--oat);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 4px;
+}
+.mode-switch button {
+  border: none;
+  background: transparent;
+  color: var(--slate);
+  padding: 6px 13px;
+  font-size: 13px;
+  transition: none;
+}
+.mode-switch button.on-naive { background: var(--danger); color: #fff; font-weight: 600; }
+.mode-switch button.on-safe { background: var(--olive); color: #fff; font-weight: 600; }
+.sim-stage {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  background: var(--ivory);
+  margin-bottom: 16px;
+}
+.sim-stage svg { width: 100%; height: auto; display: block; }
+.sim-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.sim-mini {
+  background: var(--oat);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+}
+.sim-mini h4 { margin: 0 0 6px; font-size: 13px; font-family: var(--mono); color: var(--muted); }
+
+/* Glossary Translator */
+.glossary-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.glossary-controls input[type="search"] {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  color: var(--slate);
+  font-size: 14px;
+}
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.term-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--ivory);
+}
+.term-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.term-name { font-weight: 700; color: var(--slate); font-size: 14.5px; }
+.term-slug { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; word-break: normal; }
+.term-plain { font-size: 13.5px; color: var(--ink); margin: 4px 0 8px; }
+.term-meta { font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; display: grid; gap: 4px; }
+
+/* Prompt Section */
+.diff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.diff-box {
+  border-radius: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+}
+.diff-box.bad { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+.diff-box.good { background: var(--olive-soft); border-color: color-mix(in srgb, var(--olive) 32%, transparent); }
+.diff-box h3 { font-size: 16px; margin-bottom: 8px; }
+.diff-box ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+
+.tuner-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 20px;
+  align-items: start;
+}
+.field { margin-bottom: 14px; }
+.field label.flbl {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  color: var(--slate);
+  font-family: var(--sans);
+  font-size: 14px;
+}
+textarea { resize: vertical; min-height: 68px; }
+.check-list { display: grid; gap: 8px; }
+.check-item {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--ivory);
+  cursor: pointer;
+  font-size: 13.5px;
+}
+.check-item input { margin-top: 3px; accent-color: var(--clay); }
+.prompt-preview {
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--slate);
+  max-height: 410px;
+  overflow-y: auto;
+}
+
+/* Interactive Q&A + G0-G8 Workbench */
+.progress-wrap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--oat);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--clay);
+  transition: width 200ms ease;
+}
+.q-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  transition: border-left-color 180ms;
+}
+.q-card.answered { border-left-color: var(--olive); }
+.q-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.q-code {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--clay-d);
+  background: var(--clay-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.q-title { font-size: 16px; font-weight: 700; color: var(--slate); }
+.q-why { font-size: 13.5px; color: var(--muted); margin: 4px 0 12px; }
+.opts { display: grid; gap: 8px; margin-bottom: 10px; }
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  cursor: pointer;
+  transition: border-color 140ms, background 140ms;
+}
+.opt:hover { border-color: var(--clay); }
+.opt.selected {
+  border-color: var(--olive);
+  background: var(--olive-soft);
+}
+.opt input { margin-top: 4px; accent-color: var(--olive); }
+.opt-main { display: block; font-weight: 600; color: var(--slate); font-size: 14px; }
+.opt-hint { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.custom-box {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.custom-box label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.export-box {
+  background: var(--oat);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-top: 20px;
+}
+.oneline-out {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--slate);
+  overflow-wrap: anywhere;
+  margin: 10px 0 14px;
+}
+.export-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.toast {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--olive);
+  min-height: 18px;
+}
+details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: var(--ivory);
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--slate);
+  font-size: 14px;
+}
+.unverified-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pipe-detail, .sim-cards, .glossary-grid, .diff-grid, .tuner-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .wrap { padding: 22px 14px 72px; }
+  .topbar-inner { padding: 10px 14px; }
+  .card, .q-card { padding: 16px 14px; }
+  .hero-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 14px 12px; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-orb"></div>
+  <div class="ambient-orb b"></div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>dsh-live-share · 解释与拍板页</span>
+    </div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#sec-overview">1. 做了什么</a>
+      <a href="#sec-traps">2. 四个翻车例子</a>
+      <a href="#sec-prompt">3. 提示词怎么写</a>
+      <a href="#sec-decisions">4. 问答与 G0–G8</a>
+    </nav>
+    <div class="top-actions">
+      <span class="pill-status" id="top-progress">G0–G8: 0 / 9 · 校准: 0 / 3</span>
+      <button id="btn-theme" type="button" aria-label="切换亮暗主题">暗色</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- SECTION 1: FIRST VIEWPORT ANSWER -->
+  <section id="sec-overview">
+    <div class="eyebrow">01 · 十秒看懂我们刚才到底干了什么（零黑话版）</div>
+    <h1>还没写一行插件代码——我们先把<em>地图、红线、暗坑账本和专家外脑</em>装进了新仓库。</h1>
+    <p class="lead">
+      你可能会觉得刚才的汇报术语太密。说白了：在把你的主力电脑（Host）会话共享给另一台电脑（Guest）之前，我们新建了独立仓库 <code>dsh-live-share</code>，把「想做什么」「哪 9 件事等你拍板」「本地 DSH 源码和行业标准里藏着哪些致命暗坑」「以后怎么让 AI 按同一套专家口径干活」四层地基先铺牢，并且全部用自动化脚本校验通过。
+    </p>
+
+    <div class="hero-kpis" aria-label="已核实工作量数字">
+      <div class="kpi">
+        <div class="kpi-num">4 层</div>
+        <div class="kpi-title">仓库地基已就位</div>
+        <div class="kpi-sub">愿景 → 拍板表 → 专家知识库 → 仓内技能；业务源码 0 行，等你拍板后再写</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num accent">17,734</div>
+        <div class="kpi-title">纯汉字一手专家档案</div>
+        <div class="kpi-sub"><code>wiki/raw/documents/</code> 3 份实证档案（全库 31 文件 32,614 字，<code>wiki-lint</code> 0 错）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num">20 项</div>
+        <div class="kpi-title">防踩坑专家术语与技能</div>
+        <div class="kpi-sub">12 规范术语 + 8 个 DSH 源码真坑；67 段逐段拆解；<code>check.py</code> 通过（能力增益未测）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num" id="hero-decided">0 / 9</div>
+        <div class="kpi-title">G0–G8 诚实待拍板</div>
+        <div class="kpi-sub">零预填、零代签；历史 <code>decisions-export.json</code> 已查明是测试脚本点出来的</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0;font-size:20px">点一下任意一块，看它是什么、删掉会怎样</h2>
+        <span class="chip ok">已核实：分支 feat/openllm-wiki-expert-skill · 提交 fb35f42</span>
+      </div>
+      <div class="pipeline-svg-wrap">
+        <svg viewBox="0 0 1120 164" role="img" aria-label="dsh-live-share 四层资产关系图">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--clay)"/>
+            </marker>
+          </defs>
+          <!-- Arrows -->
+          <line x1="254" y1="84" x2="294" y2="84" stroke="var(--clay)" stroke-width="2" class="flow-line" marker-end="url(#arr)"/>
+          <line x1="538" y1="84" x2="578" y2="84" stroke="var(--clay)" stroke-width="2" class="flow-line" marker-end="url(#arr)"/>
+          <line x1="822" y1="84" x2="862" y2="84" stroke="var(--clay)" stroke-width="2" class="flow-line" marker-end="url(#arr)"/>
+          <text x="274" y="66" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--mono)">拆张力</text>
+          <text x="558" y="66" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--mono)">查源码</text>
+          <text x="842" y="66" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="var(--mono)">蒸馏规程</text>
+
+          <!-- Node 1 -->
+          <g class="pipe-node" data-pipe="vision" tabindex="0" role="button" aria-label="查看 VISION.md">
+            <rect id="rect-vision" x="12" y="22" width="242" height="122" rx="12" fill="var(--paper)" stroke="var(--clay)" stroke-width="2.2"/>
+            <text x="28" y="48" font-size="11" fill="var(--clay)" font-family="var(--mono)">LAYER 1 · 愿景与边界</text>
+            <text x="28" y="76" font-size="15.5" font-weight="700" fill="var(--slate)" font-family="var(--serif)">VISION.md</text>
+            <text x="28" y="101" font-size="12" fill="var(--muted)">为什么独立于 AgentOS</text>
+            <text x="28" y="123" font-size="11" fill="var(--muted)" font-family="var(--mono)">237 行 · INV-1..INV-5</text>
+          </g>
+          <!-- Node 2 -->
+          <g class="pipe-node" data-pipe="decisions" tabindex="0" role="button" aria-label="查看 USER_DECISIONS.md">
+            <rect id="rect-decisions" x="296" y="22" width="242" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+            <text x="312" y="48" font-size="11" fill="var(--muted)" font-family="var(--mono)">LAYER 2 · 等你拍板</text>
+            <text x="312" y="76" font-size="15.5" font-weight="700" fill="var(--slate)" font-family="var(--serif)">USER_DECISIONS.md</text>
+            <text x="312" y="101" font-size="12" fill="var(--muted)">9 个生死边界 (G0–G8)</text>
+            <text x="312" y="123" font-size="11" fill="var(--muted)" font-family="var(--mono)">421 行 · 全部 PENDING</text>
+          </g>
+          <!-- Node 3 -->
+          <g class="pipe-node" data-pipe="wiki" tabindex="0" role="button" aria-label="查看 OpenLLMWiki">
+            <rect id="rect-wiki" x="580" y="22" width="242" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+            <text x="596" y="48" font-size="11" fill="var(--muted)" font-family="var(--mono)">LAYER 3 · 专家底料库</text>
+            <text x="596" y="76" font-size="15.5" font-weight="700" fill="var(--slate)" font-family="var(--serif)">wiki/ (OpenLLMWiki)</text>
+            <text x="596" y="101" font-size="12" fill="var(--muted)">源码真坑 + 行业规范库</text>
+            <text x="596" y="123" font-size="11" fill="var(--muted)" font-family="var(--mono)">17,734 字 · wiki-lint 0错</text>
+          </g>
+          <!-- Node 4 -->
+          <g class="pipe-node" data-pipe="skill" tabindex="0" role="button" aria-label="查看 dsh-live-share-expert Skill">
+            <rect id="rect-skill" x="864" y="22" width="242" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+            <text x="880" y="48" font-size="11" fill="var(--muted)" font-family="var(--mono)">LAYER 4 · 仓内专家技能</text>
+            <text x="880" y="76" font-size="15.5" font-weight="700" fill="var(--slate)" font-family="var(--serif)">dsh-live-share-expert</text>
+            <text x="880" y="101" font-size="12" fill="var(--muted)">AI 以后干活查的规则书</text>
+            <text x="880" y="123" font-size="11" fill="var(--muted)" font-family="var(--mono)">12 文件 · 20 术语 · check 通过</text>
+          </g>
+        </svg>
+      </div>
+      <div class="pipe-detail" id="pipe-detail" aria-live="polite"></div>
+
+      <details>
+        <summary>诚实边界：还有哪 4 件事目前仍是「未核实」（必须上两台真机测，不靠猜）</summary>
+        <ul class="unverified-list">
+          <li>你两台测试机上实际安装的桌面版 DSH 是否内置可启用的官方 <code>liveshare</code> 模块（本机 <code>.scratch/{current,asar,asar3}</code> 中已核实可运行包为 0，仅见 29 个错误码桩）。</li>
+          <li>DSH 桌面端是否存在可靠的“远程房间禁用全部本地插件与工具”开关（若你想选 <code>G2=B</code>，必须先验证这条）。</li>
+          <li>你两台电脑所处的实际局域网环境是否开启了 Wi-Fi AP 隔离、Windows 防火墙是否放行端口，以及是否已装 Tailscale/ZeroTier。</li>
+          <li>页面与档案中提到的 <code>256 KiB</code> / <code>1 MiB</code> 背压门限、<code>20 MB</code> 单文件上限、<code>&lt;= 5 s</code> 重连补洞均为参考或建议门槛，真机吞吐与延迟尚未实测；<code>dsh-live-share-expert</code> 技能目前也处于「结构就绪、能力增益未测」。</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 4 CONCRETE REAL-WORLD EXAMPLES + 20-TERM TRANSLATOR -->
+  <section id="sec-traps">
+    <div class="eyebrow">02 · 为什么要费劲整理 17,734 字专家资料？看这 4 个真实翻车例子</div>
+    <h2>把黑话拆成两台电脑的真实画面：<em>点切换看“天真做法 vs 专家防线”</em></h2>
+    <p class="lead">
+      这 4 个例子全部来自我们直接翻查本地 DSH 源码包与 RFC/OWASP 安全规范抓出来的真实暗坑——不是理论空谈，任何一个没提前堵住，两台电脑一连起来就会踩雷。
+    </p>
+
+    <div class="card">
+      <div class="sim-toolbar">
+        <div class="tab-group" id="trap-tabs" role="tablist" aria-label="四个真实翻车案例"></div>
+        <div class="mode-switch" role="group" aria-label="切换天真做法与专家防线">
+          <button id="mode-naive" type="button" class="on-naive">天真做法（会翻车）</button>
+          <button id="mode-safe" type="button">专家防线（怎么堵）</button>
+        </div>
+      </div>
+      <div class="sim-stage" id="trap-svg-box"></div>
+      <div class="sim-cards" id="trap-cards"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0 0 4px">20 项专家术语白话译码器（对应 <code>references/glossary.md</code>）</h3>
+          <div style="font-size:13px;color:var(--muted)">搜一个关键词或按分类筛选，立刻把专业术语翻成人话，并看到“以后人工复核该查哪”。</div>
+        </div>
+        <span class="chip sky" id="glossary-count">显示 20 / 20</span>
+      </div>
+      <div class="glossary-controls">
+        <input type="search" id="glossary-search" placeholder="输入关键词搜索：例如 附件、背压、Cookie、审批、网卡、像素...">
+        <button type="button" class="active-tab" data-gcat="all">全部 (20)</button>
+        <button type="button" data-gcat="arch">架构与传输 (8)</button>
+        <button type="button" data-gcat="sec">安全与隔离 (7)</button>
+        <button type="button" data-gcat="dsh">DSH 源码暗坑 (5)</button>
+      </div>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: HOW TO PROMPT AI TO EXPLAIN CLEARLY (PROMPT-PRO + TUNER) -->
+  <section id="sec-prompt">
+    <div class="eyebrow">03 · 回答你的第二个问题：我要怎么写提示词，才能让你给我讲清楚？</div>
+    <h2>AI 讲不清楚，通常不是信息不够多，而是<em>没给它“白话 + 例子 + 形式 + 诚实边界”的护栏</em></h2>
+    <p class="lead">
+      当你只说“解释一下”时，AI 默认会交出一份满屏术语、像汇报 PPT 一样的抽象长文。我们用 <code>prompt-pro</code> + 批判性思考把你的原话做了重构——下面是对比，以及一个你以后随时能复用的实时提示词组装器。
+    </p>
+
+    <div class="diff-grid">
+      <div class="diff-box bad">
+        <h3>❌ 容易招来“术语轰炸”的写法</h3>
+        <p style="font-size:13.5px;margin:0 0 8px"><code>「解释一下刚才做了什么，做成 HTML，给我问几个问题。」</code></p>
+        <ul>
+          <li>没说明<strong>你卡在哪</strong>：AI 会从头背诵目录和文件名。</li>
+          <li>没禁黑话：AI 默认用 <code>L5</code>、<code>provenance</code>、<code>RBAC</code> 堆专业感。</li>
+          <li>没要<strong>对比图与反例</strong>：HTML 会沦为“换了皮肤的 Markdown 文本墙”。</li>
+          <li>没规定<strong>诚实空态与导出格式</strong>：选完答案带不走，甚至混进旧测试数据。</li>
+        </ul>
+      </div>
+      <div class="diff-box good">
+        <h3>✅ Prompt-Pro + 批判性思考重构后的 6 条硬抓手</h3>
+        <ul>
+          <li><strong>定对象</strong>：点名只讲“刚刚做完的 X 资产”，不扯无关背景。</li>
+          <li><strong>换形态 + 先给例子</strong>：要求单文件离线 HTML，用“天真做法 vs 正确做法”的图举真例子。</li>
+          <li><strong>禁黑话口径</strong>：先说 1 句人话结论，再附术语翻译，删去废话。</li>
+          <li><strong>批判自检</strong>：显式区分「已核实 / 推断 / 未核实」，不准把建议值当实测值。</li>
+          <li><strong>留出口的互动问答</strong>：每题支持点选 + 自己写，空态从 0 起步，一键复制/导出。</li>
+          <li><strong>真验收</strong>：要求浏览器实测交互、移动端不溢出并附负向测试用例。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <div>
+          <h3 style="margin:0 0 4px">实时提示词组装器（调完直接复制，以后任何任务都能用）</h3>
+          <div style="font-size:13px;color:var(--muted)">勾选你要的护栏、改一下主题，右侧会立刻生成可直接发给 AI 的高清晰度提示词。</div>
+        </div>
+        <button id="btn-copy-prompt" type="button" class="clay">复制这套提示词</button>
+      </div>
+      <div class="tuner-grid">
+        <div>
+          <div class="field">
+            <label class="flbl" for="pt-topic">1. 想让 AI 解释的具体主题</label>
+            <input type="text" id="pt-topic" value="dsh-live-share 仓库目前做完的 4 层资产、真实暗坑和待拍板问题">
+          </div>
+          <div class="field">
+            <label class="flbl" for="pt-role">2. 你的阅读视角</label>
+            <select id="pt-role">
+              <option value="decider">产品/决策者（先看一句话结论、真实翻车例子与要拍的板）</option>
+              <option value="architect">架构审查者（看系统边界、源码证据链与可证伪反例）</option>
+              <option value="builder">动手开发者（看接口约束、踩坑清单与可执行验收命令）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="flbl" for="pt-format">3. 希望的交付形态</label>
+            <select id="pt-format">
+              <option value="html">单文件离线交互 HTML（0 外链、可点图解 + 问答导出）</option>
+              <option value="five">5 句话白话结论 + 1 张核心机制图（极速阅读）</option>
+              <option value="poster">3 屏递进对比卡（结论大数字 → 机制 → 亲手试）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="flbl">4. 强制护栏（按需勾选）</label>
+            <div class="check-list" id="pt-guards">
+              <label class="check-item"><input type="checkbox" value="plain" checked><span>先说人话，禁止未经解释的术语堆砌；每个核心概念配一个“天真做法 vs 正确做法”的真实例子</span></label>
+              <label class="check-item"><input type="checkbox" value="evidence" checked><span>所有数字必须来自真实文件或命令输出，显式标清「已核实 / 推断 / 未核实」，禁止编造</span></label>
+              <label class="check-item"><input type="checkbox" value="pro" checked><span>动手前先用 prompt-pro 五槽任务包重构需求并做批判自审（列出最可能跑偏的点）</span></label>
+              <label class="check-item"><input type="checkbox" value="qa" checked><span>页面底部给出互动问题，每题允许点选预设答案或自己填写，空态从 0 起步并支持一键复制/下载 JSON</span></label>
+              <label class="check-item"><input type="checkbox" value="verify" checked><span>交付前跑真实浏览器交互验收与负向用例，截图自己看一遍确认无遮挡和移动端溢出</span></label>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label class="flbl">实时生成的重构提示词（可直接复制发给 AI）</label>
+            <div class="prompt-preview" id="pt-output"></div>
+          </div>
+          <div class="toast" id="pt-toast" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <details>
+        <summary>透明查看：本页本身是如何经过 <code>prompt-pro-brief.md</code> 与 <code>critical-prompt.md</code> 生成的</summary>
+        <p style="font-size:13.5px;margin:10px 0 6px;color:var(--ink)">
+          本次已先在仓库落盘 <code>docs/explainer/prompt-pro-brief.md</code> 与 <code>docs/explainer/critical-prompt.md</code>，再严格照单实现本页：
+        </p>
+        <ul class="unverified-list">
+          <li><strong>批判自审拦截了 4 个坑</strong>：① 彻底弃用旧 <code>014</code> 页面的 <code>G1–G5</code> 错位编号，1:1 对齐 <code>USER_DECISIONS.md</code> 的 <code>G0–G8</code>；② 绝不预填历史测试夹具 <code>decisions-export.json</code>；③ 明确把建议阈值与未实测真机项标为「建议/未核实」；④ 不碰 <code>VISION.md</code> / <code>USER_DECISIONS.md</code> 原文，不提前写业务代码。</li>
+          <li><strong>综合调用的技能原则</strong>：<code>html-artifacts</code>（暖象牙编辑部视觉、0 外链离线运行、空间化表达与复制出口）+ <code>visual-explainer</code>（图先行、SVG 动词箭头、小多图对照）+ <code>karpathy-explain-better</code>（首屏核实大数字、人话结论、低频微动背景）+ <code>ds-sharpen</code> / <code>prompt-pro</code>（五槽边界与批判过检）。</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE QUESTIONS + G0-G8 DECISION WORKBENCH -->
+  <section id="sec-decisions">
+    <div class="eyebrow">04 · 互动问答与拍板区（点选或自己写，填完一键复制贴回对话即可）</div>
+    <h2>两个部分：先校准<em>怎么给你讲</em>，再把 <em>G0–G8 九个关键闸门</em>拍板落袋</h2>
+    <p class="lead">
+      所有题目默认<strong>诚实空态（0 题已选）</strong>，草稿会自动保存在当前浏览器本地 <code>localStorage</code>。如果在某题里同时点了选项又写了「自己写」，系统会优先采用你亲手写的内容。
+    </p>
+
+    <div class="card">
+      <div class="progress-wrap">
+        <div>
+          <div style="font-weight:700;color:var(--slate);font-size:15px" id="progress-headline">当前进度：G0–G8 已拍 0 / 9 项 · 解释校准已答 0 / 3 项</div>
+          <div style="font-size:13px;color:var(--muted)" id="progress-sub">状态：等待你的决定，未预填任何答案。</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-reset-top" type="button">清空全部</button>
+        </div>
+      </div>
+      <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="progress-bar"></div></div>
+
+      <h3 style="margin-top:22px;padding-bottom:8px;border-bottom:1px solid var(--line)">Part A · 理解与解释方式校准（E1–E3，选填）</h3>
+      <div id="explain-questions"></div>
+
+      <h3 style="margin-top:28px;padding-bottom:8px;border-bottom:1px solid var(--line)">Part B · <code>dsh-live-share</code> 正式架构拍板（G0–G8，1:1 对齐 <code>USER_DECISIONS.md</code>）</h3>
+      <div id="gate-questions"></div>
+
+      <div class="export-box" id="export-area">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0">实时汇总出口（复制任意一种直接发回对话即可生效）</h3>
+          <span class="chip ok" id="export-badge">0 / 9 拍板 · 0 / 3 校准</span>
+        </div>
+        <div class="oneline-out" id="oneline-preview"></div>
+        <div class="export-actions">
+          <button id="btn-copy-all" type="button" class="primary">复制全部回答（Markdown）</button>
+          <button id="btn-copy-gates" type="button" class="clay">复制 G0–G8 一行拍板</button>
+          <button id="btn-download-json" type="button">下载决策 JSON</button>
+          <button id="btn-reset-bottom" type="button">清空重选</button>
+        </div>
+        <div class="toast" id="export-toast" aria-live="polite" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "dsh-live-share-explainer-v1";
+
+  /* ── 1. Pipeline interactive data ─────────────────────────── */
+  var PIPELINE = {
+    vision: {
+      title: "Layer 1 · VISION.md（愿景与归属边界）",
+      badge: "237 行 · 27,164 B · 已校验",
+      plain: "一句话定调：把你的主力电脑（Host）DSH 会话实时共享给另一台零插件电脑（Guest），并且明确它「独立于 AgentOS 内核」，避免把网络暴露面和 AgentOS 组织编排搅成一团。",
+      ifDropped: "如果删掉它，后续任何 Agent 都会不断问“这要不要写进 AgentOS 仓库？安全红线有哪些？”，导致职责越界与重复返工。",
+      contains: "保留你的原始 Vision 原话、对照 AgentOS 五大支柱的独立理由、两机交互心智图、5 条不可妥协不变量（INV-1..INV-5）及 v1 非目标。",
+      status: "愿景对齐完成；不替你拍板任何 G0–G8 选项。"
+    },
+    decisions: {
+      title: "Layer 2 · USER_DECISIONS.md（9 个生死拍板闸门）",
+      badge: "421 行 · 44,820 B · 全部 PENDING",
+      plain: "把写代码前必须你点头的 9 件事（G0 技术路线、G1–G7 你之前看到的 7 问、G8 发布节奏与验收门槛）逐一摊平，写清每个选项的好处、代价和最坏翻车场景。",
+      ifDropped: "如果删掉它，AI 只能自己猜“要不要开放历史会话”“访客能不能跑命令”，写出来的代码大概率跟你的真实安全底线相反。",
+      contains: "极速一行回复模板、9 项权衡对比表、历史 014 草稿映射，并正式取证证明旧 decisions-export.json 只是 Playwright 测试脚本点的假数据。",
+      status: "等待你拍板（目前 0 / 9）；下方 Part B 与此文件 1:1 严格对齐。"
+    },
+    wiki: {
+      title: "Layer 3 · wiki/（OpenLLMWiki 领域专家知识库）",
+      badge: "31 文件 · 原始档案 17,734 纯汉字 · wiki-lint 0 错",
+      plain: "我们派研究子代理翻了本机 DSH 源码快照、dsh-sync-kit 和 RFC/OWASP/Tailscale/CaMeL 等权威资料，按你的 YuHang-OpenLLMWiki 模板编译成“原始档案 → 12 概念实体 → 3 综合网络 → 6 原子推论”的防幻觉底料库。",
+      ifDropped: "如果删掉它，写插件时会凭直觉掉进 DSH 真实坑里——比如不知道原生 session/attachment 会跨会话漏全库图片、不知道 WebServer 拒绑 0.0.0.0。",
+      contains: "3 份带 [P01].. 段号的原始档案（17,734 纯汉字，全库 32,614 字）、12 规范术语 JSON、148 条全通过双链与 bin/wiki-lint.mjs 校验器。",
+      status: "已通过 node bin/wiki-lint.mjs（0 错误、0 警告）及 148 条双链零断裂检查。"
+    },
+    skill: {
+      title: "Layer 4 · skills/dsh-live-share-expert/（仓内专家技能）",
+      badge: "12 文件 · 20 术语 · check.py 通过（能力增益未测）",
+      plain: "光有 3 万字知识库，以后干活的 AI 读不完。我们用 expert-thinking-distiller 把知识库浓缩成一本 64 行主入口 + 11 份结构化参考/评测的“专家操作手册”，让后续审 PRD、写代码、查安全的 AI 都能按同一套术语和红线工作。",
+      ifDropped: "如果删掉它，新开的编码会话就会忘记之前查出来的暗坑，反复在权限、背压和重连边界上犯同类低级错误。",
+      contains: "20 项专家术语表、心智模型、7 条决策规则、67 段全量 L5 逐段解剖、8 类失效案例、空白人工复核表与迁移盲评方案。",
+      status: "结构就绪（check.py 通过）；人工复核留白待你抽检签字，能力增益尚未实测。"
+    }
+  };
+
+  /* ── 2. Four Concrete Trap Simulations ───────────────────── */
+  var TRAPS = [
+    {
+      id: "deputy",
+      tab: "1. 访客删主机文件",
+      title: "为什么 Guest 电脑“零插件”，照样可能删掉你 Host 的文件？",
+      gate: "对应闸门：G3（Host 工具权限边界）",
+      naive: {
+        summary: "天真想法：Guest 只是干净浏览器对话框、没装任何插件，所以很安全。结果 Guest 贴进一段带诱导指令的文档，Host 电脑上的 Agent 读完后顺手调用本机 Shell/写文件工具——真正握刀的手在 Host 上！",
+        evidence: "来源 RAW-03 [P01–P05] & OWASP LLM01/LLM06：只靠 System Prompt 嘱咐模型“别替访客跑危险工具”挡不住间接提示注入。",
+        action: "结果：零插件 ≠ 零权限。发生「困惑代理人（Confused Deputy）」越权。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="天真做法：困惑代理人越权示意图">' +
+          '<rect x="16" y="34" width="190" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+          '<text x="32" y="62" font-size="11" fill="var(--muted)" font-family="var(--mono)">GUEST 电脑</text>' +
+          '<text x="32" y="88" font-size="15" font-weight="700" fill="var(--slate)">纯浏览器对话框</text>' +
+          '<text x="32" y="112" font-size="12" fill="var(--muted)">0 本地插件 · 看似无害</text>' +
+          '<text x="32" y="134" font-size="11.5" fill="var(--danger)">输入含恶意诱导的文档</text>' +
+          '<line x1="206" y1="95" x2="314" y2="95" stroke="var(--danger)" stroke-width="2.2" class="flow-line"/>' +
+          '<polygon points="314,95 304,89 304,101" fill="var(--danger)"/>' +
+          '<text x="260" y="82" text-anchor="middle" font-size="11" fill="var(--danger)" font-family="var(--mono)">未标污点直接注入</text>' +
+          '<rect x="316" y="34" width="210" height="122" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="332" y="62" font-size="11" fill="var(--danger)" font-family="var(--mono)">HOST AGENT（困惑代理人）</text>' +
+          '<text x="332" y="88" font-size="15" font-weight="700" fill="var(--slate)">分不清指令与数据</text>' +
+          '<text x="332" y="112" font-size="12" fill="var(--ink)">只靠 Prompt 提醒失效</text>' +
+          '<text x="332" y="134" font-size="12" fill="var(--danger)">直接派发写文件 / Shell</text>' +
+          '<line x1="526" y1="95" x2="612" y2="95" stroke="var(--danger)" stroke-width="2.2" class="flow-line"/>' +
+          '<polygon points="612,95 602,89 602,101" fill="var(--danger)"/>' +
+          '<text x="569" y="82" text-anchor="middle" font-size="11" fill="var(--danger)" font-family="var(--mono)">越权执行</text>' +
+          '<rect x="614" y="34" width="190" height="122" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="630" y="62" font-size="11" fill="var(--danger)" font-family="var(--mono)">HOST 本地磁盘</text>' +
+          '<text x="630" y="88" font-size="15" font-weight="700" fill="var(--danger)">源码/密钥遭改动</text>' +
+          '<text x="630" y="112" font-size="12" fill="var(--ink)">.env 读取 / 改文件</text>' +
+          '<text x="630" y="134" font-size="12" fill="var(--ink)">事后无法撤回副作用</text></svg>'
+      },
+      safe: {
+        summary: "专家防线：Host 入口给每条 Guest 消息贴不可伪造的来源污点（provenance/tainted）；一旦带污点的轮次想调用写文件或 Shell，不靠模型自觉，而是由代码级能力闸门硬拦下，弹出绑定具体路径与参数哈希的 Host 本地确认窗。",
+        evidence: "来源 RAW-03 [P06–P10] & RAW-01 [P17–P21]：Guest 通道无权响应审批瀑布流；若来源归因丢失一律 fail-closed 拒绝。",
+        action: "结果：Guest 可畅快聊天提问，但 Host 写盘与命令权牢牢锁在 Host 本人手里（若双机纯自用可在 G3 显式选 A）。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="专家防线：污点标记与参数绑定审批示意图">' +
+          '<rect x="16" y="34" width="175" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+          '<text x="30" y="62" font-size="11" fill="var(--muted)" font-family="var(--mono)">GUEST 电脑</text>' +
+          '<text x="30" y="88" font-size="15" font-weight="700" fill="var(--slate)">纯对话框输入</text>' +
+          '<text x="30" y="114" font-size="12" fill="var(--muted)">独立 UserMessage</text>' +
+          '<text x="30" y="134" font-size="11.5" fill="var(--sky)">打标 origin=guest</text>' +
+          '<line x1="191" y1="95" x2="262" y2="95" stroke="var(--sky)" stroke-width="2" class="flow-line"/>' +
+          '<polygon points="262,95 252,89 252,101" fill="var(--sky)"/>' +
+          '<rect x="264" y="34" width="198" height="122" rx="12" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="1.8"/>' +
+          '<text x="278" y="62" font-size="11" fill="var(--sky)" font-family="var(--mono)">代码级能力闸门</text>' +
+          '<text x="278" y="88" font-size="15" font-weight="700" fill="var(--slate)">agent/pre-step 硬拦截</text>' +
+          '<text x="278" y="112" font-size="12" fill="var(--ink)">污点随会话跨轮传播</text>' +
+          '<text x="278" y="134" font-size="12" fill="var(--ink)">默认禁写工具与 Shell</text>' +
+          '<line x1="462" y1="95" x2="546" y2="95" stroke="var(--olive)" stroke-width="2" class="flow-line"/>' +
+          '<polygon points="546,95 536,89 536,101" fill="var(--olive)"/>' +
+          '<text x="504" y="82" text-anchor="middle" font-size="10.5" fill="var(--olive)" font-family="var(--mono)">锁参数哈希</text>' +
+          '<rect x="548" y="34" width="256" height="122" rx="12" fill="var(--olive-soft)" stroke="var(--olive)" stroke-width="2"/>' +
+          '<text x="564" y="62" font-size="11" fill="var(--olive)" font-family="var(--mono)">HOST 本地 OWNER 审批窗</text>' +
+          '<text x="564" y="88" font-size="15" font-weight="700" fill="var(--slate)">逐次核验精确命令与路径</text>' +
+          '<text x="564" y="112" font-size="12" fill="var(--ink)">Guest 无法代点确认 · 超时默认拒</text>' +
+          '<text x="564" y="134" font-size="12" fill="var(--olive)">执行前二次比对参数哈希防调包</text></svg>'
+      }
+    },
+    {
+      id: "attachment",
+      tab: "2. 1个会话漏光全库截图",
+      title: "为什么“只授权 1 条会话”，原生接口却可能漏光整台电脑的历史截图？",
+      gate: "对应闸门：G4（共享范围隐私）+ G6（上传与附件隔离）",
+      naive: {
+        summary: "天真想法：我只把当前 1 条会话分享给 Guest，隐藏其他会话列表就行了。但翻看本地 DSH 源码后发现：原生 session/attachment 接口只要你在任意 1 条会话有读权限，就能直接读取整个 Host 附件库里的其他图片，且 /api/file 无目录限制！",
+        evidence: "本地源码实证 RAW-01 [P09–P10]（dsh-api-session-controller README & dsh-api-remote-access README 明确警告）。",
+        action: "结果：历史旧会话里的报错截图、密钥图片全处于可被遍历或直读的爆破半径内。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="天真做法：原生附件接口跨会话越权读取">' +
+          '<rect x="16" y="34" width="180" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+          '<text x="32" y="64" font-size="11" fill="var(--muted)" font-family="var(--mono)">GUEST（仅获权 S1）</text>' +
+          '<text x="32" y="92" font-size="15" font-weight="700" fill="var(--slate)">请求附件 ID</text>' +
+          '<text x="32" y="118" font-size="12" fill="var(--danger)">携带旧会话 S9 图片 ID</text>' +
+          '<line x1="196" y1="95" x2="296" y2="95" stroke="var(--danger)" stroke-width="2.2" class="flow-line"/>' +
+          '<polygon points="296,95 286,89 286,101" fill="var(--danger)"/>' +
+          '<text x="246" y="82" text-anchor="middle" font-size="10.5" fill="var(--danger)" font-family="var(--mono)">透传原生接口</text>' +
+          '<rect x="298" y="34" width="228" height="122" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="314" y="62" font-size="11" fill="var(--danger)" font-family="var(--mono)">原生 session/attachment</text>' +
+          '<text x="314" y="88" font-size="15" font-weight="700" fill="var(--slate)">只验“有无任意会话权限”</text>' +
+          '<text x="314" y="112" font-size="12" fill="var(--ink)">不核对附件是否属于 S1</text>' +
+          '<text x="314" y="134" font-size="12" fill="var(--danger)">返回全局库 + immutable 缓存</text>' +
+          '<line x1="526" y1="95" x2="604" y2="95" stroke="var(--danger)" stroke-width="2.2" class="flow-line"/>' +
+          '<polygon points="604,95 594,89 594,101" fill="var(--danger)"/>' +
+          '<rect x="606" y="24" width="198" height="142" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="622" y="52" font-size="11" fill="var(--danger)" font-family="var(--mono)">HOST 全局附件仓库</text>' +
+          '<text x="622" y="78" font-size="13" fill="var(--ink)">• S1 共享截图（允许）</text>' +
+          '<text x="622" y="102" font-size="13" fill="var(--danger)">• S9 私有密钥截图（泄露）</text>' +
+          '<text x="622" y="126" font-size="13" fill="var(--danger)">• S12 内部路径截图（泄露）</text>' +
+          '<text x="622" y="150" font-size="11.5" fill="var(--muted)">+ /api/file 无目录隔离风险</text></svg>'
+      },
+      safe: {
+        summary: "专家防线：对 Guest 路由彻底禁掉原生 session/attachment 和 /api/file，改由插件自建带白名单归属校验的代理路由——只有真正在「已授权会话事件」里出现过的附件才放行，并下发 Cache-Control: no-store；Guest 上传的文件单独放进物理隔离收件箱 .dsh-live-inbox/<sessionId>/，验魔数与像素上限、绝不写源码目录。",
+        evidence: "来源 RAW-03 [P11–P22] & conclusion/session-attachment-rbac-leaks-across-sessions.md。",
+        action: "结果：1 条会话的可见资产被硬锁在白名单内，且撤回共享后浏览器不留长效缓存。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="专家防线：白名单附件代理与物理隔离收件箱">' +
+          '<rect x="16" y="34" width="175" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+          '<text x="30" y="64" font-size="11" fill="var(--muted)" font-family="var(--mono)">GUEST 电脑</text>' +
+          '<text x="30" y="90" font-size="15" font-weight="700" fill="var(--slate)">读图 / 上传文件</text>' +
+          '<text x="30" y="114" font-size="12" fill="var(--muted)">原生接口一律返回 403</text>' +
+          '<text x="30" y="134" font-size="11.5" fill="var(--olive)">仅走插件专用代理</text>' +
+          '<line x1="191" y1="95" x2="274" y2="95" stroke="var(--olive)" stroke-width="2" class="flow-line"/>' +
+          '<polygon points="274,95 264,89 264,101" fill="var(--olive)"/>' +
+          '<rect x="276" y="24" width="244" height="142" rx="12" fill="var(--olive-soft)" stroke="var(--olive)" stroke-width="2"/>' +
+          '<text x="292" y="52" font-size="11" fill="var(--olive)" font-family="var(--mono)">插件白名单代理 + 7道消毒</text>' +
+          '<text x="292" y="78" font-size="13" fill="var(--slate)">1. 查附件是否属于已授权 S1 事件</text>' +
+          '<text x="292" y="100" font-size="13" fill="var(--slate)">2. 响应头强制 no-store 防滞留</text>' +
+          '<text x="292" y="122" font-size="13" fill="var(--slate)">3. 上传验魔数+像素头+禁符号链接</text>' +
+          '<text x="292" y="144" font-size="12" fill="var(--olive)">4. UUID 重命名防目录穿越</text>' +
+          '<line x1="520" y1="68" x2="594" y2="68" stroke="var(--olive)" stroke-width="2"/>' +
+          '<polygon points="594,68 584,62 584,74" fill="var(--olive)"/>' +
+          '<line x1="520" y1="126" x2="594" y2="126" stroke="var(--sky)" stroke-width="2"/>' +
+          '<polygon points="594,126 584,120 584,132" fill="var(--sky)"/>' +
+          '<rect x="596" y="24" width="208" height="68" rx="10" fill="var(--paper)" stroke="var(--olive)" stroke-width="1.6"/>' +
+          '<text x="610" y="50" font-size="12.5" font-weight="700" fill="var(--slate)">仅放行 S1 白名单附件</text>' +
+          '<text x="610" y="72" font-size="11.5" fill="var(--muted)">S9/S12 旧图彻底不可达</text>' +
+          '<rect x="596" y="102" width="208" height="64" rx="10" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="1.6"/>' +
+          '<text x="610" y="126" font-size="12.5" font-weight="700" fill="var(--slate)">.dsh-live-inbox/&lt;sid&gt;/</text>' +
+          '<text x="610" y="148" font-size="11.5" fill="var(--muted)">与源码目录物理隔离 · 0o600</text></svg>'
+      }
+    },
+    {
+      id: "authority",
+      tab: "3. 双写乱序与主机OOM",
+      title: "为什么不能双端同时写日志，且 Guest 休眠卡顿会把 Host 拖崩？",
+      gate: "对应闸门：G5（并发仲裁）+ G7（断线重连补齐）",
+      naive: {
+        summary: "天真想法：像 Google Docs / Zed 那样两边都能改、自动合并，再把流式文字全塞进 WebSocket 推给 Guest。问题在于：AI 工具跑过的代码/命令不可合并，双写必乱序；且 Guest 电脑一合盖，Host 拼命往发送队列堆数据，加上 permessage-deflate 假排空，很快把 Host 内存堆爆。",
+        evidence: "来源 RAW-02 [P01–P13] & RAW-01 [P14–P15]：dsh-api-gateway 默认出站 1 MiB、无上行 credits，且启用压缩后写回调完成不代表对端收到。",
+        action: "结果：并发消息重复执行或乱序、Guest 弱网反过来拖垮 Host 主机。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="天真做法：双写乱序与慢消费者积压">' +
+          '<rect x="16" y="24" width="205" height="62" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>' +
+          '<text x="30" y="50" font-size="13" font-weight="700" fill="var(--slate)">Host 本地直接写日志</text>' +
+          '<text x="30" y="70" font-size="11.5" fill="var(--danger)">seq 冲突 · 工具副作用不可合并</text>' +
+          '<rect x="16" y="104" width="205" height="62" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>' +
+          '<text x="30" y="130" font-size="13" font-weight="700" fill="var(--slate)">Guest 同时写/乱打断</text>' +
+          '<text x="30" y="150" font-size="11.5" fill="var(--danger)">cancel() 清空 Host 收件箱</text>' +
+          '<line x1="221" y1="55" x2="310" y2="92" stroke="var(--danger)" stroke-width="2"/>' +
+          '<line x1="221" y1="135" x2="310" y2="98" stroke="var(--danger)" stroke-width="2"/>' +
+          '<rect x="312" y="34" width="224" height="122" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="328" y="62" font-size="11" fill="var(--danger)" font-family="var(--mono)">无界出站队列 + 假排空</text>' +
+          '<text x="328" y="88" font-size="15" font-weight="700" fill="var(--slate)">Host 内存持续飙升</text>' +
+          '<text x="328" y="112" font-size="12" fill="var(--ink)">流式 token 无限积压</text>' +
+          '<text x="328" y="134" font-size="12" fill="var(--danger)">ws.send 回调骗过排空检测</text>' +
+          '<line x1="536" y1="95" x2="616" y2="95" stroke="var(--danger)" stroke-width="2" stroke-dasharray="4 4"/>' +
+          '<rect x="618" y="34" width="186" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+          '<text x="634" y="64" font-size="11" fill="var(--muted)" font-family="var(--mono)">GUEST 合盖/弱网</text>' +
+          '<text x="634" y="92" font-size="15" font-weight="700" fill="var(--slate)">收包停滞</text>' +
+          '<text x="634" y="116" font-size="12" fill="var(--danger)">拖死 Host 主进程</text>' +
+          '<text x="634" y="136" font-size="12" fill="var(--muted)">重连还丢窗口期消息</text></svg>'
+      },
+      safe: {
+        summary: "专家防线：Host 担任唯一权威定序器（发单调 seq），Guest 只交带幂等键 clientMsgId 的意图排进队列；断网重连走“先跟后页”（先开订阅缓冲，再按 lastDurableSeq 补洞）；且单连接设背压软/硬阈值（建议 256 KiB 丢弃瞬时打字帧，1 MiB 或 >5 s 主动踢断慢 Guest，保住 Host 永不卡顿）。",
+        evidence: "来源 RAW-02 [P04–P13] & RAW-01 [P07–P08]（SessionEventStream 先跟后页 + 双查重机制）。",
+        action: "结果：顺序唯一确定、断网补洞不丢不重、Guest 掉线绝不连累 Host。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="专家防线：单一权威定序、先跟后页与独立背压">' +
+          '<rect x="16" y="34" width="186" height="122" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>' +
+          '<text x="30" y="62" font-size="11" fill="var(--muted)" font-family="var(--mono)">GUEST 提交意图</text>' +
+          '<text x="30" y="88" font-size="15" font-weight="700" fill="var(--slate)">带 clientMsgId</text>' +
+          '<text x="30" y="112" font-size="12" fill="var(--ink)">重试不重复执行</text>' +
+          '<text x="30" y="134" font-size="11.5" fill="var(--sky)">重连上报 lastDurableSeq</text>' +
+          '<line x1="202" y1="95" x2="278" y2="95" stroke="var(--sky)" stroke-width="2" class="flow-line"/>' +
+          '<polygon points="278,95 268,89 268,101" fill="var(--sky)"/>' +
+          '<rect x="280" y="24" width="248" height="142" rx="12" fill="var(--olive-soft)" stroke="var(--olive)" stroke-width="2"/>' +
+          '<text x="296" y="52" font-size="11" fill="var(--olive)" font-family="var(--mono)">HOST 单一权威定序器</text>' +
+          '<text x="296" y="78" font-size="13.5" font-weight="700" fill="var(--slate)">append-only 事件日志 (seq++)</text>' +
+          '<text x="296" y="102" font-size="12.5" fill="var(--ink)">• FIFO 排队 + 独立 MessageSource</text>' +
+          '<text x="296" y="124" font-size="12.5" fill="var(--ink)">• 先订阅 follow 再尾页补洞</text>' +
+          '<text x="296" y="146" font-size="12" fill="var(--olive)">• 瞬时流帧与持久日志分层</text>' +
+          '<line x1="528" y1="95" x2="604" y2="95" stroke="var(--olive)" stroke-width="2" class="flow-line"/>' +
+          '<polygon points="604,95 594,89 594,101" fill="var(--olive)"/>' +
+          '<rect x="606" y="34" width="198" height="122" rx="12" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="1.8"/>' +
+          '<text x="620" y="62" font-size="11" fill="var(--sky)" font-family="var(--mono)">单连接背压护栏（建议）</text>' +
+          '<text x="620" y="88" font-size="14" font-weight="700" fill="var(--slate)">256 KiB 降载瞬时帧</text>' +
+          '<text x="620" y="112" font-size="12.5" fill="var(--ink)">1 MiB / &gt;5s 驱逐慢连接</text>' +
+          '<text x="620" y="134" font-size="12" fill="var(--olive)">Host 主进程零受累</text></svg>'
+      }
+    },
+    {
+      id: "lan",
+      tab: "4. 换局域网就崩 & 急停踢不掉",
+      title: "为什么本机 localhost 全绿，换局域网 IP 就坏，而且删 Cookie 踢不掉在线访客？",
+      gate: "对应闸门：G1（网络连接）+ G7（配对加密与一键急停）",
+      naive: {
+        summary: "天真想法：监听 0.0.0.0，发个 http://192.168.1.8:3000?token=123456，想停共享就删掉登录 Cookie。结果三大连环坑：① DSH WebServer 源码直接拒绑 0.0.0.0；② 浏览器把非回环明文 http:// 判为非安全上下文，禁用复制剪贴板与 WebCrypto；③ Cookie 过期对已经连上的 WebSocket 毫无作用！",
+        evidence: "来源 RAW-01 [P12–P13, P20] & RAW-02 [P14–P22]（W3C Secure Contexts + dsh-host-webserver + dsh-client-remote-connection 源码）。",
+        action: "结果：本机自测完美、双机真测全崩，且点完“停止共享”Guest 还在继续发消息。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="天真做法：局域网非安全上下文与急停失效">' +
+          '<rect x="16" y="28" width="246" height="134" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="32" y="56" font-size="11" fill="var(--danger)" font-family="var(--mono)">坑 1 · 绑定与 URL 泄露</text>' +
+          '<text x="32" y="82" font-size="14" font-weight="700" fill="var(--slate)">绑 0.0.0.0 直接报错</text>' +
+          '<text x="32" y="106" font-size="12" fill="var(--ink)">?token=123456 进历史与日志</text>' +
+          '<text x="32" y="128" font-size="12" fill="var(--danger)">6 位纯哈希可离线秒破</text>' +
+          '<rect x="286" y="28" width="248" height="134" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="302" y="56" font-size="11" fill="var(--danger)" font-family="var(--mono)">坑 2 · 浏览器安全上下文断裂</text>' +
+          '<text x="302" y="82" font-size="14" font-weight="700" fill="var(--slate)">http://192.168.x.x</text>' +
+          '<text x="302" y="106" font-size="12" fill="var(--ink)">isSecureContext === false</text>' +
+          '<text x="302" y="128" font-size="12" fill="var(--danger)">剪贴板 / WebCrypto 静默失效</text>' +
+          '<rect x="558" y="28" width="246" height="134" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+          '<text x="574" y="56" font-size="11" fill="var(--danger)" font-family="var(--mono)">坑 3 · 急停踢不掉在线人</text>' +
+          '<text x="574" y="82" font-size="14" font-weight="700" fill="var(--slate)">删 Cookie ≠ 断 WebSocket</text>' +
+          '<text x="574" y="106" font-size="12" fill="var(--ink)">已升级 WS 套接字保持 OPEN</text>' +
+          '<text x="574" y="128" font-size="12" fill="var(--danger)">点停享后 Guest 仍可对话</text></svg>'
+      },
+      safe: {
+        summary: "专家防线：绑定具体网卡 IP（如 192.168.x.x 或 Tailscale 100.x.y.z）；优先用 Tailscale HTTPS 或本地 TLS 保持浏览器安全上下文；邀请票据放进永不上传日志的 #fragment（256-bit 一次性兑换即废）；一键急停按「写吊销表 → 强杀全部已升级套接字 → 拒绝挂起审批」原子顺序执行。",
+        evidence: "来源 RAW-02 [P16–P22] & RAW-01 [P20]（dsh-client-remote-connection 先吊销再杀连接机制）。",
+        action: "结果：真机局域网/组网稳定可用，一键急停瞬间掐断所有连接与在途上传。",
+        svg: '<svg viewBox="0 0 820 190" role="img" aria-label="专家防线：具体网卡绑定、Fragment 票据与原子急停">' +
+          '<rect x="16" y="28" width="246" height="134" rx="12" fill="var(--olive-soft)" stroke="var(--olive)" stroke-width="2"/>' +
+          '<text x="32" y="56" font-size="11" fill="var(--olive)" font-family="var(--mono)">防线 1 · 网卡与加密通道</text>' +
+          '<text x="32" y="82" font-size="14" font-weight="700" fill="var(--slate)">绑定具体 IP + TLS/Tailscale</text>' +
+          '<text x="32" y="106" font-size="12" fill="var(--ink)">遵守 dsh-host-webserver 约束</text>' +
+          '<text x="32" y="128" font-size="12" fill="var(--olive)">保持 isSecureContext=true</text>' +
+          '<rect x="286" y="28" width="248" height="134" rx="12" fill="var(--sky-soft)" stroke="var(--sky)" stroke-width="1.8"/>' +
+          '<text x="302" y="56" font-size="11" fill="var(--sky)" font-family="var(--mono)">防线 2 · 短时一次性配对</text>' +
+          '<text x="302" y="82" font-size="14" font-weight="700" fill="var(--slate)">#ticket=256bit / SPAKE2</text>' +
+          '<text x="302" y="106" font-size="12" fill="var(--ink)">单次兑换即废 · 仅存哈希</text>' +
+          '<text x="302" y="128" font-size="12" fill="var(--sky)">replaceState 抹除地址栏</text>' +
+          '<rect x="558" y="28" width="246" height="134" rx="12" fill="var(--olive-soft)" stroke="var(--olive)" stroke-width="2"/>' +
+          '<text x="574" y="56" font-size="11" fill="var(--olive)" font-family="var(--mono)">防线 3 · 原子一键急停</text>' +
+          '<text x="574" y="82" font-size="14" font-weight="700" fill="var(--slate)">1.吊销 → 2.杀套接字 → 3.拒审批</text>' +
+          '<text x="574" y="106" font-size="12" fill="var(--ink)">追踪全部 WS/SSE 与上传流</text>' +
+          '<text x="574" y="128" font-size="12" fill="var(--olive)">目标 <= 1 s 断链（建议门槛）</text></svg>'
+      }
+    }
+  ];
+
+  /* ── 3. All 20 Glossary Terms (1:1 from references/glossary.md) ── */
+  var GLOSSARY = [
+    { cat: "arch", slug: "host-authoritative-sequencer", name: "宿主单一权威定序器", plain: "只有 Host 电脑能决定消息顺序并写日志，Guest 只提交带幂等键的意图。", metric: "INV-1 · 写者数 = 1 · 单调 seq", review: "检查是否彻底不存在 Guest 直接写盘或双向合并路径" },
+    { cat: "arch", slug: "append-only-event-sourced-session", name: "追加写事件溯源会话", plain: "DSH 会话真相是只追加、不改旧的事件流水，消息列表由此投影得出。", metric: "仅 append / replace · 弃用 snapshotEvents", review: "核对是否只用分页/流式接口且显式调用 flush" },
+    { cat: "arch", slug: "idempotent-cursor-gap-replay", name: "幂等键与单调游标缺口回放", plain: "Guest 发消息带唯一 clientMsgId 防重复执行；断网重连报 lastDurableSeq 补洞。", metric: "附件后二次查重 · 重连 <= 5 s（建议）", review: "抽查重连是否为“先订阅缓冲、再补洞、再按 seq 合并”" },
+    { cat: "arch", slug: "stream-backpressure-and-slow-consumer", name: "流式背压与慢消费者拖垮", plain: "Guest 休眠或弱网收不动时，Host 必须降载或踢断慢连接，防内存堆爆。", metric: "软阈 256 KiB / 硬阈 1 MiB 或 >5 s（建议）", review: "检查背压是否按单连接独立计账，绝不阻塞 Host 本地 UI" },
+    { cat: "arch", slug: "concrete-interface-and-secure-context", name: "具体网卡绑定与浏览器安全上下文断裂", plain: "DSH 拒绑 0.0.0.0；且非本机明文 http://192.168.x.x 会禁用剪贴板和加密 API。", metric: "127.0.0.1=安全；局域网明文 HTTP=不安全", review: "在非回环真机 IP 核查 TLS/Tailscale 或显式降级提示" },
+    { cat: "sec", slug: "ephemeral-pairing-and-revocation", name: "短生命周期配对与即时吊销", plain: "用高熵一次性票据或抗字典攻击配对码换设备令牌，急停时先写吊销再杀连接。", metric: "票据 >= 256 bit · 急停 <= 1 s（建议）", review: "核查禁用 ?token=、服务端不存明文、急停原子强杀套接字" },
+    { cat: "sec", slug: "zero-plugin-guest-isolation", name: "访客零插件薄客户端隔离", plain: "Guest 端仅呈现极简对话框，绝不加载或回传 Guest 本地插件、钩子或密钥。", metric: "INV-2 · Guest 本地插件加载数 = 0", review: "检查是否走浏览器沙箱或经实机核实的禁插件开关" },
+    { cat: "sec", slug: "confused-deputy-agent-escalation", name: "困惑代理人式智能体越权", plain: "Guest 虽无插件，但其话语或文件进 Host Agent 后可诱使 Host 代理替其执行危险操作。", metric: "对应 OWASP LLM01 / LLM06", review: "审校危险工具拦截是否落在模型外部确定性代码中" },
+    { cat: "sec", slug: "provenance-taint-and-capability-gate", name: "来源污点标记与能力闸门", plain: "Host 入口给外部输入贴不可伪造来源标签并跨轮传播，调用工具前硬裁决。", metric: "INV-3 / INV-5 · 归因丢失 fail-closed", review: "核查污点是否跨轮/跨子 Agent 传播而非仅画 UI 徽章" },
+    { cat: "sec", slug: "action-bound-hitl-approval", name: "参数绑定式人工审批", plain: "写盘/Shell 需 Host 本地确认，审批单与精确命令和路径哈希绑定，超时默认拒。", metric: "绑定 canonicalArgs + 路径 + nonce + 过期", review: "确认执行前二次比对参数哈希且 Guest 通道不能提交审批" },
+    { cat: "sec", slug: "cross-session-attachment-blast-radius", name: "跨会话附件存储爆破半径", plain: "原生 session/attachment 授权 1 条会话即可读整个 Host 附件库，严禁透传给 Guest。", metric: "1 会话放大至全库 · /api/file 50 MiB", review: "核查 Guest 路由禁原生接口，改走会话白名单代理 + no-store" },
+    { cat: "sec", slug: "quarantine-upload-inbox", name: "物理隔离上传收件箱", plain: "Guest 上传文件落入与源码目录物理隔离的专属目录，经魔数/像素/禁符号链接消毒。", metric: "INV-4 · 20 MB/文件 · 0o600（建议）", review: "用 8 类恶意样本测试：UUID 重命名、禁符号链接、源码零 diff" },
+    { cat: "arch", slug: "SessionEventStream", name: "SessionEventStream 先跟后页", plain: "打开或重连时先建实时 follow 缓冲再拉尾页补洞，瞬时打字帧与持久日志分层。", metric: "轮次分页 >=50 条且 >=2 turn，上限 500", review: "核对状态机顺序是否严格 follow 先于分页拉取" },
+    { cat: "dsh", slug: "user-rpc-principal-collapse", name: "user-rpc principal 归因与单 MessageSource 坍缩", plain: "每条 UserMessage 只容 1 个来源标记；若把 Guest 文本和 Host 上下文拼一起，来源会失真。", metric: "1 UserMessage = 1 MessageSource", review: "确认每条 Guest 输入独立落盘成事件，严禁合并注入" },
+    { cat: "dsh", slug: "permessage-deflate-illusion", name: "permessage-deflate 假排空", plain: "开启 WebSocket 压缩后写回调完成只代表进了本地压缩管，不代表对方真收到了。", metric: "Gateway 默认 >=1024 字符压缩 · 2 s 心跳", review: "核实协议是否强制用 Ping/Pong 或 ackSeq 探活" },
+    { cat: "dsh", slug: "cookie-ws-lifecycle-split", name: "Cookie-WebSocket 生命周期脱钩", plain: "登录 Cookie 过期只拦新 HTTP 请求，对已连上的 WebSocket 毫无影响，必须显式 destroy。", metric: "Cookie expired 但 WS 仍 OPEN", review: "核查踢人/急停是否遍历并强杀全部已升级 WS/SSE 与上传流" },
+    { cat: "dsh", slug: "host-home-metadata-leak", name: "host.home 与 parentSessionId 元数据泄露面", plain: "原生 $events 握手帧暴露宿主机目录路径 host.home，且会话事件带父会话 ID。", metric: "字段级敏感元数据", review: "检查发往 Guest 的握手帧与摘要是否裁掉本机路径与未授权父 ID" },
+    { cat: "dsh", slug: "TOOL_OUTCOME_UNKNOWN", name: "TOOL_OUTCOME_UNKNOWN 与 TOOL_NOT_STARTED", plain: "强中断运行中工具留下的合成标记：前者代表副作用结果未知、严禁盲目自动重试。", metric: "未闭合工具步合成状态", review: "核对 G5 是否区分“撤回排队消息”与“强杀运行中工具”" },
+    { cat: "arch", slug: "fragment-256bit-spake2", name: "Fragment 256-bit 一次性票据与 SPAKE2 PAKE", plain: "票据放 URL # 后不进服务端日志；短配对码需用 RFC 9382 SPAKE2 防离线暴力破解。", metric: "票据 >= 256 bit · 单次兑换即废", review: "检查禁用 ?token=，页面是否 replaceState 抹除地址栏" },
+    { cat: "arch", slug: "streamOutboxBytes-cursor-tri", name: "streamOutboxBytes 与日志游标三态", plain: "区分闭区间 seq、半开 offset 与允许 -1 的空会话游标，防空会话差一死循环。", metric: "出站 1 MiB / 上行 256 KiB · 空会话 cursor=-1", review: "单测覆盖 0 事件、1 事件与断层补洞边界" }
+  ];
+
+  /* ── 4. Part A: Explanation & Workflow Calibration Questions ── */
+  var EXPLAIN_QS = [
+    {
+      id: "E1",
+      title: "看完上面的白话图解和 4 个翻车例子后，你现在的清晰度如何？",
+      why: "帮我判断下一步该立刻冻结 PRD，还是先带你把某块再拆细。",
+      options: [
+        { v: "A", label: "A · 全部看懂了，可以直接按下面的 G0–G8 拍板推进 PRD", hint: "无需再补解释文档，直接进入下一阶段" },
+        { v: "B", label: "B · 大方向懂了，但还想深挖其中 1–2 个源码暗坑（请在下方注明）", hint: "我会针对性做更细的源码链路图解" },
+        { v: "C", label: "C · 希望先在两台真机跑一遍只读探针（核实官方 liveshare 与局域网连通）", hint: "先把 4 个“未核实”项变实测，再拍板或开工" }
+      ]
+    },
+    {
+      id: "E2",
+      title: "以后我向你汇报或解释复杂方案时，你最喜欢哪种默认形式？",
+      why: "锁定你的个人偏好，以后不再给你丢满屏黑话的长报告。",
+      options: [
+        { v: "A", label: "A · 重要节点直接给「一句话人话 + 单文件离线交互 HTML」（像本页这样）", hint: "空间图解 + 可点击例子 + 问答导出，最省眼力" },
+        { v: "B", label: "B · 聊天里先用 5 句话白话 + 1 张结构图，需要深挖再做 HTML", hint: "日常沟通更轻量，复杂评审再出网页" },
+        { v: "C", label: "C · 保留完整证据与校验数据，但每个专业词当场附一句白话和现实反例", hint: "兼顾严谨审计与一眼可读" }
+      ]
+    },
+    {
+      id: "E3",
+      title: "仓内 OpenLLMWiki（wiki/）与专家技能（dsh-live-share-expert）接下来怎么用？",
+      why: "决定要不要先完成人工复核签字或推广到全局技能库。",
+      options: [
+        { v: "A", label: "A · 先留在当前分支，等 G0–G8 拍板后直接用它来把关 PRD 与架构设计", hint: "立刻产生实战价值，零额外开销" },
+        { v: "B", label: "B · 我先抽检 2 个术语 + 1 条规则，完成 references/human-review.md 签字", hint: "补齐 expert-thinking-distiller 第 6 步人工复核" },
+        { v: "C", label: "C · 后续连同正式 PRD 一起整理进 main，并考虑抽离独立版沉淀到全局技能库", hint: "注意：抽离到全局时需把相对 wiki 链接改写为独立引用" }
+      ]
+    }
+  ];
+
+  /* ── 5. Part B: G0–G8 Official Decision Gates (1:1 USER_DECISIONS.md) ── */
+  var GATES = [
+    {
+      id: "G0", risk: "CRITICAL", rec: "A",
+      title: "技术路线（自研 / 官方 liveshare / 改造社区）",
+      why: "不先拍板底座，架构与接口契约可能全盘推翻；已核实本地 .scratch 可运行官方 liveshare 包为 0。",
+      options: [
+        { v: "A", label: "A · 自研 dsh-live-share Host 插件 + 受控 Guest 端（推荐）", hint: "直接复用已核实的 DSH 本地扩展点，协议、权限与急停完全可控" },
+        { v: "B", label: "B · 先核实本机已装 DSH 能否启用官方 liveshare，可用再薄封装，不可用回退 A", hint: "在 PRD 冻结前先跑一次只读环境探针" },
+        { v: "C", label: "C · 基于社区 dsh-shared-session 二次改造", hint: "必须移除其公共中继明文中转并适配当前 DSH 版本" }
+      ]
+    },
+    {
+      id: "G1", risk: "CRITICAL", rec: "A",
+      title: "两台电脑的网络怎么连？",
+      why: "决定是否要买/搭公网中继服务器、NAT 穿透方式以及浏览器安全上下文。",
+      options: [
+        { v: "A", label: "A · 同局域网 LAN 或 Tailscale / ZeroTier 虚拟组网直连，零公网后端（推荐 MVP）", hint: "绑定具体网卡 IP（非 0.0.0.0），无第三方中转泄露面" },
+        { v: "B", label: "B · 必须支持跨公网直连（需要独立中继 Relay 服务器）", hint: "需额外运维中继服务并强制端到端加密" }
+      ]
+    },
+    {
+      id: "G2", risk: "HIGH", rec: "A",
+      title: "另一台电脑的「DSH 纯对话框」到底长什么样？",
+      why: "直接决定 Guest 零插件隔离有多彻底，以及要不要额外开发/打包桌面客户端。",
+      options: [
+        { v: "A", label: "A · Guest 直接用浏览器打开 Host 链接，呈现极简 DSH 对话框（推荐）", hint: "天然 0 本地插件、0 安装，最贴合“仅仅是对话框”" },
+        { v: "B", label: "B · Guest 用自己的 DSH 桌面端以轻量 Client 模式加入，强行禁用本地所有插件与工具", hint: "前提未核实：需先实机确认 DSH 桌面端存在可靠禁插件开关" },
+        { v: "C", label: "C · 独立轻量 Electron 窗口（历史草稿备选）", hint: "原生桌面体验，但维护与打包成本最高" }
+      ]
+    },
+    {
+      id: "G3", risk: "CRITICAL", rec: "B",
+      title: "最关键的安全边界：Guest 发消息能触发 Host 哪些权限？",
+      why: "核心安全门禁：Guest 话语进入 Host Agent 循环后，真正握着读写和 Shell 刀的是 Host 电脑。",
+      options: [
+        { v: "A", label: "A · Guest 可全权触发 Host Agent（仅适合「两台电脑都是你自己用」）", hint: "体验最顺滑，但严禁分享给外部他人" },
+        { v: "B", label: "B · Guest 只能聊天/读文件，凡涉及 Host 写文件/跑 Shell/高危工具必须 Host 弹窗逐次确认（推荐）", hint: "兼顾安全与协作，审批绑定精确参数哈希" },
+        { v: "C", label: "C · 只读工具沙箱或 Guest 改走 fork 子会话（历史草稿备选）", hint: "爆破半径最小，但偏离“加入同一 session 共同推进”" }
+      ]
+    },
+    {
+      id: "G4", risk: "CRITICAL", rec: "B",
+      title: "「自动共享 workspace 下所有 session」的隐私边界？",
+      why: "历史旧会话可能藏着粘贴过的 API Key、内部路径或私有调试记录，连上瞬间全量外泄风险极高。",
+      options: [
+        { v: "A", label: "A · 全自动——该 workspace 下所有历史 + 新建 session 自动暴露给已配对设备", hint: "最贴近字面愿景，但需额外补敏感信息风险告知与隔离" },
+        { v: "B", label: "B · 默认只共享「开启共享后新建的 / 手动勾选的 session」，把“全量自动含历史”降为显式高危开关（推荐）", hint: "默认安全，既防历史误泄，也保留你主动开全量的入口" }
+      ]
+    },
+    {
+      id: "G5", risk: "CRITICAL", rec: "A",
+      title: "双方同时发消息怎么仲裁？",
+      why: "无单一权威或随意 cancel() 会打断运行中工具留下 TOOL_OUTCOME_UNKNOWN 残局，甚至清空 Host 收件箱。",
+      options: [
+        { v: "A", label: "A · Host 单一权威 + 先进先出排队（FIFO），带 [Host]/[Guest] 身份徽章与幂等 clientMsgId（推荐）", hint: "顺序唯一确定，不丢不重，不误杀正在执行的 Host 工具" },
+        { v: "B", label: "B · 支持任意一方强行打断当前生成", hint: "更像实时插话，但必须对写工具中段中断做额外保护" }
+      ]
+    },
+    {
+      id: "G6", risk: "HIGH", rec: "A（稳健）或 B（v1 全量）",
+      title: "Guest 多模态与文件上传落盘规则？",
+      why: "不隔离落盘与消毒，恶意 SVG/符号链接/像素炸弹会污染 Host 源码目录或打爆内存。",
+      options: [
+        { v: "A", label: "A · 严格隔离目录（.dsh-live-inbox/<sid>/）+ 20 MB 上限 + 白名单/禁符号链接 + 仅进模型上下文 + 断链自动清理，放进 v1.1（稳健推荐）", hint: "v1 先把两机文本闭环打稳，v1.1 补齐完整消毒上传" },
+        { v: "B", label: "B · 同等严格隔离消毒直接纳入 v1，且允许 Host 工具只读访问隔离区（v1 全量推荐）", hint: "一次完整兑现多模态与文件输入愿景，源码目录仍物理隔离" },
+        { v: "C", label: "C · 纳入 v1 且文件保留至 Host 手动清理（仍强制隔离与消毒）", hint: "便于 Host 事后留存 Guest 发来的素材，需设磁盘配额" }
+      ]
+    },
+    {
+      id: "G7", risk: "CRITICAL", rec: "A",
+      title: "配对、断线重连与急停？",
+      why: "明文/免密在公共 Wi-Fi 风险极高，且删 Cookie 不断已建 WebSocket 必须显式设计原子急停。",
+      options: [
+        { v: "A", label: "A · 一次性配对码/Token + 非明文加密传输 + 一键停享/踢人（原子杀套接字）+ last-seq 增量补齐（推荐）", hint: "安全底线完整，断网重连不丢流式输出" },
+        { v: "B", label: "B · 仅 LAN 免密接入（仍保留一键急停与 last-seq 补齐）", hint: "少一步输码，但同局域网任何设备都能连入，仅限极度可信私网" },
+        { v: "C", label: "C · 在 A 基础上叠加每次新设备接入 Host 弹窗审批 + 空闲自动断链", hint: "防链接转发泄密最强，多一次确认弹窗" }
+      ]
+    },
+    {
+      id: "G8", risk: "HIGH", rec: "A",
+      title: "v1 发布节奏与两机量化验收门槛",
+      why: "拒绝“两机能发通一句话就算完成”的模糊验收，锁定可测的并发、重连与安全拒绝门槛。",
+      options: [
+        { v: "A", label: "A · v1 文本先行 + v1.1 多模态与文件，采纳建议量化门槛（重连 <=5s、急停 <=1s、并发 0 丢、未授权 100% 拒）（推荐）", hint: "最小可验证闭环，交付最快" },
+        { v: "B", label: "B · v1 直接含文本 + 隔离区图片文件，同步跑全量量化与 8 类恶意上传验收", hint: "一步到位对齐原始愿景，首版验收面更广" },
+        { v: "C", label: "C · 先做一次双机连通与 DSH 运行时只读探针，拿到真机数据后再锁数值门槛", hint: "先消除 4 个未核实前提，再定量化阈值" }
+      ]
+    }
+  ];
+
+  /* ── State ────────────────────────────────────────────────── */
+  var state = loadState();
+  var activePipe = "vision";
+  var activeTrapIdx = 0;
+  var activeTrapMode = "naive";
+  var activeGlossaryCat = "all";
+
+  function emptyState() {
+    return { explain: {}, gates: {} };
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return emptyState();
+      var parsed = JSON.parse(raw);
+      return {
+        explain: (parsed && typeof parsed.explain === "object" && parsed.explain) ? parsed.explain : {},
+        gates: (parsed && typeof parsed.gates === "object" && parsed.gates) ? parsed.gates : {}
+      };
+    } catch (e) {
+      return emptyState();
+    }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;";
+    });
+  }
+
+  /* ── Render Section 1: Pipeline ───────────────────────────── */
+  function renderPipeDetail() {
+    var d = PIPELINE[activePipe];
+    ["vision", "decisions", "wiki", "skill"].forEach(function (k) {
+      var r = document.getElementById("rect-" + k);
+      if (!r) return;
+      if (k === activePipe) {
+        r.setAttribute("stroke", "var(--clay)");
+        r.setAttribute("stroke-width", "2.4");
+      } else {
+        r.setAttribute("stroke", "var(--line)");
+        r.setAttribute("stroke-width", "1.5");
+      }
+    });
+    var el = document.getElementById("pipe-detail");
+    el.innerHTML =
+      '<div class="detail-kv">' +
+        '<div><span class="chip clay">' + esc(d.badge) + '</span></div>' +
+        '<h3 style="margin:4px 0 2px">' + esc(d.title) + '</h3>' +
+        '<div><div class="detail-label">一句人话</div><div>' + esc(d.plain) + '</div></div>' +
+        '<div><div class="detail-label">如果删掉会怎样</div><div>' + esc(d.ifDropped) + '</div></div>' +
+      '</div>' +
+      '<div class="detail-kv">' +
+        '<div><div class="detail-label">里面具体装了什么</div><div>' + esc(d.contains) + '</div></div>' +
+        '<div><div class="detail-label">当前真实状态</div><div><strong>' + esc(d.status) + '</strong></div></div>' +
+      '</div>';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".pipe-node"), function (node) {
+    function activate() {
+      activePipe = node.getAttribute("data-pipe");
+      renderPipeDetail();
+    }
+    node.addEventListener("click", activate);
+    node.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); activate(); }
+    });
+  });
+
+  /* ── Render Section 2: Trap Simulator ─────────────────────── */
+  function renderTrapTabs() {
+    var box = document.getElementById("trap-tabs");
+    box.innerHTML = TRAPS.map(function (t, i) {
+      return '<button type="button" role="tab" aria-selected="' + (i === activeTrapIdx ? "true" : "false") + '" class="' + (i === activeTrapIdx ? "active-tab" : "") + '" data-trap-idx="' + i + '">' + esc(t.tab) + '</button>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
+      btn.addEventListener("click", function () {
+        activeTrapIdx = Number(btn.getAttribute("data-trap-idx"));
+        renderTrapTabs();
+        renderTrapStage();
+      });
+    });
+  }
+
+  function renderTrapStage() {
+    var t = TRAPS[activeTrapIdx];
+    var data = activeTrapMode === "naive" ? t.naive : t.safe;
+    document.getElementById("mode-naive").className = activeTrapMode === "naive" ? "on-naive" : "";
+    document.getElementById("mode-safe").className = activeTrapMode === "safe" ? "on-safe" : "";
+    document.getElementById("trap-svg-box").innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+        '<strong style="color:var(--slate);font-size:15.5px">' + esc(t.title) + '</strong>' +
+        '<span class="chip ' + (activeTrapMode === "naive" ? "danger" : "ok") + '">' + esc(t.gate) + '</span>' +
+      '</div>' + data.svg;
+    document.getElementById("trap-cards").innerHTML =
+      '<div class="sim-mini"><h4>' + (activeTrapMode === "naive" ? "为什么会翻车" : "防线怎么工作") + '</h4><div>' + esc(data.summary) + '</div></div>' +
+      '<div class="sim-mini"><h4>真实证据出处</h4><div>' + esc(data.evidence) + '</div></div>' +
+      '<div class="sim-mini"><h4>最终效果</h4><div><strong>' + esc(data.action) + '</strong></div></div>';
+  }
+
+  document.getElementById("mode-naive").addEventListener("click", function () {
+    activeTrapMode = "naive";
+    renderTrapStage();
+  });
+  document.getElementById("mode-safe").addEventListener("click", function () {
+    activeTrapMode = "safe";
+    renderTrapStage();
+  });
+
+  /* ── Render Section 2B: 20-Term Glossary ──────────────────── */
+  function renderGlossary() {
+    var q = (document.getElementById("glossary-search").value || "").trim().toLowerCase();
+    var filtered = GLOSSARY.filter(function (g) {
+      if (activeGlossaryCat !== "all" && g.cat !== activeGlossaryCat) return false;
+      if (!q) return true;
+      return (g.name + " " + g.slug + " " + g.plain + " " + g.metric + " " + g.review).toLowerCase().indexOf(q) !== -1;
+    });
+    document.getElementById("glossary-count").textContent = "显示 " + filtered.length + " / " + GLOSSARY.length;
+    var grid = document.getElementById("glossary-grid");
+    if (!filtered.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);padding:12px">没有匹配的术语，试试清空关键词或切换分类。</div>';
+      return;
+    }
+    grid.innerHTML = filtered.map(function (g) {
+      var catLabel = g.cat === "arch" ? "架构/传输" : g.cat === "sec" ? "安全/隔离" : "DSH 实证坑";
+      var chipCls = g.cat === "dsh" ? "amber" : g.cat === "sec" ? "danger" : "sky";
+      return '<div class="term-card">' +
+        '<div class="term-head">' +
+          '<div><div class="term-name">' + esc(g.name) + '</div><div class="term-slug">' + esc(g.slug) + '</div></div>' +
+          '<span class="chip ' + chipCls + '">' + catLabel + '</span>' +
+        '</div>' +
+        '<div class="term-plain">' + esc(g.plain) + '</div>' +
+        '<div class="term-meta">' +
+          '<div><strong>口径/阈值：</strong>' + esc(g.metric) + '</div>' +
+          '<div><strong>人工复核：</strong>' + esc(g.review) + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  document.getElementById("glossary-search").addEventListener("input", renderGlossary);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-gcat]"), function (btn) {
+    btn.addEventListener("click", function () {
+      activeGlossaryCat = btn.getAttribute("data-gcat");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-gcat]"), function (b) {
+        b.className = b === btn ? "active-tab" : "";
+      });
+      renderGlossary();
+    });
+  });
+
+  /* ── Render Section 3: Interactive Prompt Tuner ───────────── */
+  function buildRefactoredPrompt() {
+    var topic = (document.getElementById("pt-topic").value || "").trim() || "当前仓库已完成的架构与风险";
+    var role = document.getElementById("pt-role").value;
+    var fmt = document.getElementById("pt-format").value;
+    var guards = [];
+    Array.prototype.forEach.call(document.querySelectorAll("#pt-guards input[type=checkbox]"), function (cb) {
+      if (cb.checked) guards.push(cb.value);
+    });
+
+    var roleLine = role === "decider"
+      ? "目标读者：产品与技术拍板人（优先给一句话人话结论、真实翻车对比与待决定项，不堆砌源码流水账）。"
+      : role === "architect"
+      ? "目标读者：系统架构评审人（优先展示系统边界、状态机/安全不变量、源码证据与可证伪反例）。"
+      : "目标读者：即将编码的工程师（优先给出接口实证陷阱、边界条件、可执行验收命令与避坑清单）。";
+
+    var fmtLine = fmt === "html"
+      ? "交付形态：单个离线自包含 HTML（0 外链、0 相对外部资源，file:// 直接可开），用内联 SVG 图和切换示例代替文字墙。"
+      : fmt === "five"
+      ? "交付形态：5 句话极简白话结论 + 1 张核心机制 Mermaid 图，严禁写长篇报告。"
+      : "交付形态：3 屏递进对比卡（屏 1 一句结论与可核对大数字 → 屏 2 三步机制图 → 屏 3 反例试玩与带走判断）。";
+
+    var rules = [];
+    if (guards.indexOf("pro") !== -1) {
+      rules.push("1. 先执行 Prompt-Pro 五槽重构（目标 / 验收 / 范围 / 不碰 / 输出）+ 批判自审，把最容易跑偏的隐患先列出来，再动手交付。");
+    }
+    if (guards.indexOf("plain") !== -1) {
+      rules.push("2. 禁止黑话轰炸：首屏先用一句日常语言讲清全貌；凡出现专业术语必须当场翻白话，并配「天真做法 ❌ vs 专家防线 ✅」的真实对比例子。");
+    }
+    if (guards.indexOf("evidence") !== -1) {
+      rules.push("3. 严格分层求真：所有数字必须来自真实文件或命令输出，显式标出「已核实 / 推断或建议门槛 / 未核实」，严禁编造或把测试夹具当真实决定。");
+    }
+    if (guards.indexOf("qa") !== -1) {
+      rules.push("4. 附互动问答与拍板区：初始诚实空态（0 已选），每题支持点选预设答案或自由填写（自填优先），提供一键复制 Markdown/一行摘要与下载 JSON。");
+    }
+    if (guards.indexOf("verify") !== -1) {
+      rules.push("5. 交付前跑真实浏览器自动化交互验证 + 故意失败负向用例，并亲自检查桌面与 390px 移动端截图无遮挡无溢出。");
+    }
+
+    return [
+      "【任务主题】请围绕「" + topic + "」给我彻底讲清楚。",
+      "【读者视角】" + roleLine,
+      "【交付形态】" + fmtLine,
+      "【执行与批判要求】",
+      rules.length ? rules.join("\n") : "（未勾选额外护栏，请至少保证结论清晰并附核实依据。）",
+      "【红线】不提前写业务代码，不替我预先勾选任何未拍板决定。"
+    ].join("\n");
+  }
+
+  function renderPromptPreview() {
+    document.getElementById("pt-output").textContent = buildRefactoredPrompt();
+  }
+  document.getElementById("pt-topic").addEventListener("input", renderPromptPreview);
+  document.getElementById("pt-role").addEventListener("change", renderPromptPreview);
+  document.getElementById("pt-format").addEventListener("change", renderPromptPreview);
+  Array.prototype.forEach.call(document.querySelectorAll("#pt-guards input"), function (cb) {
+    cb.addEventListener("change", renderPromptPreview);
+  });
+
+  /* ── Render Section 4: Interactive Questions (E1-E3 & G0-G8) ── */
+  function effectiveChoice(bucket, q) {
+    var entry = (state[bucket] && state[bucket][q.id]) || { option: "", custom: "" };
+    var custom = (entry.custom || "").trim();
+    if (custom) return { mode: "custom", code: "自定义", value: custom, optionCode: entry.option || "" };
+    if (entry.option) {
+      var found = q.options.filter(function (o) { return o.v === entry.option; })[0];
+      return { mode: "option", code: entry.option, value: found ? found.label : entry.option, optionCode: entry.option };
+    }
+    return null;
+  }
+
+  function renderQuestionGroup(containerId, bucket, list) {
+    var root = document.getElementById(containerId);
+    root.innerHTML = "";
+    list.forEach(function (q) {
+      var entry = (state[bucket] && state[bucket][q.id]) || { option: "", custom: "" };
+      var eff = effectiveChoice(bucket, q);
+      var card = document.createElement("div");
+      card.className = "q-card" + (eff ? " answered" : "");
+      card.id = "qcard-" + q.id;
+
+      var badges = '<span class="q-code">' + esc(q.id) + '</span>';
+      if (q.risk) {
+        badges += '<span class="chip ' + (q.risk === "CRITICAL" ? "danger" : "sky") + '">' + esc(q.risk) + '</span>';
+      }
+      if (q.rec) {
+        badges += '<span class="chip ok">默认推荐：' + esc(q.rec) + '</span>';
+      }
+      badges += '<span class="chip" id="qstatus-' + esc(q.id) + '">' + (eff ? ("已选：" + esc(eff.code)) : "PENDING · 未选") + '</span>';
+
+      var html = '<div class="q-head">' + badges + '<span class="q-title">' + esc(q.title) + '</span></div>';
+      html += '<div class="q-why">' + esc(q.why) + '</div>';
+      html += '<div class="opts" role="radiogroup" aria-label="' + esc(q.id + " " + q.title) + '">';
+      q.options.forEach(function (o) {
+        var checked = entry.option === o.v;
+        html += '<label class="opt' + (checked ? " selected" : "") + '">' +
+          '<input type="radio" name="radio-' + esc(q.id) + '" value="' + esc(o.v) + '"' + (checked ? " checked" : "") + '>' +
+          '<span><span class="opt-main">' + esc(o.label) + '</span><span class="opt-hint">' + esc(o.hint) + '</span></span>' +
+        '</label>';
+      });
+      html += '</div>';
+      html += '<div class="custom-box">' +
+        '<label for="custom-' + esc(q.id) + '">自己写 / 补充微调（填写后优先按你写的原话算）</label>' +
+        '<input type="text" id="custom-' + esc(q.id) + '" placeholder="例如：选 A，但希望额外补充某某条件..." value="' + esc(entry.custom || "") + '">' +
+      '</div>';
+
+      card.innerHTML = html;
+      root.appendChild(card);
+
+      Array.prototype.forEach.call(card.querySelectorAll('input[type="radio"]'), function (radio) {
+        radio.addEventListener("change", function () {
+          if (!state[bucket][q.id]) state[bucket][q.id] = { option: "", custom: "" };
+          state[bucket][q.id].option = radio.value;
+          saveState();
+          Array.prototype.forEach.call(card.querySelectorAll("label.opt"), function (lbl) {
+            var inp = lbl.querySelector("input");
+            lbl.className = "opt" + (inp && inp.checked ? " selected" : "");
+          });
+          syncSummary();
+        });
+      });
+
+      var customInput = card.querySelector("#custom-" + q.id);
+      customInput.addEventListener("input", function () {
+        if (!state[bucket][q.id]) state[bucket][q.id] = { option: "", custom: "" };
+        state[bucket][q.id].custom = customInput.value;
+        saveState();
+        syncSummary();
+      });
+    });
+  }
+
+  function buildOneLineGates() {
+    return GATES.map(function (g) {
+      var eff = effectiveChoice("gates", g);
+      if (!eff) return g.id + "=PENDING";
+      if (eff.mode === "custom") {
+        var prefix = eff.optionCode ? (eff.optionCode + "（") : "自定义（";
+        return g.id + "=" + prefix + eff.value + "）";
+      }
+      return g.id + "=" + eff.code;
+    }).join(", ");
+  }
+
+  function buildExportJson() {
+    var explainItems = EXPLAIN_QS.map(function (q) {
+      var eff = effectiveChoice("explain", q);
+      return { id: q.id, question: q.title, answer: eff ? eff.value : null, code: eff ? eff.code : null, source: eff ? eff.mode : "unanswered" };
+    });
+    var gateItems = GATES.map(function (g) {
+      var eff = effectiveChoice("gates", g);
+      return { id: g.id, risk: g.risk, recommended: g.rec, question: g.title, answer: eff ? eff.value : null, code: eff ? eff.code : null, source: eff ? eff.mode : "unanswered" };
+    });
+    return {
+      repo: "dsh-live-share",
+      source: "docs/explainer/dsh-live-share-explainer-and-decisions.html",
+      alignedWith: "USER_DECISIONS.md",
+      generatedAt: new Date().toISOString(),
+      gatesAnswered: gateItems.filter(function (x) { return x.answer !== null; }).length,
+      gatesTotal: gateItems.length,
+      explainAnswered: explainItems.filter(function (x) { return x.answer !== null; }).length,
+      explainTotal: explainItems.length,
+      oneLineG0G8: buildOneLineGates(),
+      explainFeedback: explainItems,
+      gates: gateItems
+    };
+  }
+
+  function buildMarkdownReply() {
+    var payload = buildExportJson();
+    var lines = [
+      "### dsh-live-share 互动反馈与 G0–G8 拍板",
+      "",
+      "- G0–G8 一行拍板：`" + payload.oneLineG0G8 + "`",
+      "- 完成度：G0–G8 已拍 `" + payload.gatesAnswered + " / " + payload.gatesTotal + "` · 解释校准已答 `" + payload.explainAnswered + " / " + payload.explainTotal + "`",
+      "",
+      "#### Part A · 理解与协作校准（E1–E3）"
+    ];
+    payload.explainFeedback.forEach(function (x) {
+      lines.push("- **" + x.id + "** " + x.question + " → " + (x.answer ? x.answer : "未填写"));
+    });
+    lines.push("", "#### Part B · G0–G8 正式拍板明细");
+    payload.gates.forEach(function (x) {
+      lines.push("- **" + x.id + "**（" + x.risk + "）" + x.question + " → " + (x.answer ? x.answer : "PENDING（待拍板）"));
+    });
+    return lines.join("\n");
+  }
+
+  function syncSummary() {
+    var gDone = 0;
+    GATES.forEach(function (g) {
+      var eff = effectiveChoice("gates", g);
+      var card = document.getElementById("qcard-" + g.id);
+      var st = document.getElementById("qstatus-" + g.id);
+      if (eff) {
+        gDone++;
+        if (card) card.classList.add("answered");
+        if (st) { st.textContent = "已选：" + eff.code; st.className = "chip ok"; }
+      } else {
+        if (card) card.classList.remove("answered");
+        if (st) { st.textContent = "PENDING · 未选"; st.className = "chip"; }
+      }
+    });
+    var eDone = 0;
+    EXPLAIN_QS.forEach(function (q) {
+      var eff = effectiveChoice("explain", q);
+      var card = document.getElementById("qcard-" + q.id);
+      var st = document.getElementById("qstatus-" + q.id);
+      if (eff) {
+        eDone++;
+        if (card) card.classList.add("answered");
+        if (st) { st.textContent = "已选：" + eff.code; st.className = "chip ok"; }
+      } else {
+        if (card) card.classList.remove("answered");
+        if (st) { st.textContent = "未选"; st.className = "chip"; }
+      }
+    });
+
+    document.getElementById("top-progress").textContent = "G0–G8: " + gDone + " / " + GATES.length + " · 校准: " + eDone + " / " + EXPLAIN_QS.length;
+    document.getElementById("hero-decided").textContent = gDone + " / " + GATES.length;
+    document.getElementById("progress-headline").textContent = "当前进度：G0–G8 已拍 " + gDone + " / " + GATES.length + " 项 · 解释校准已答 " + eDone + " / " + EXPLAIN_QS.length + " 项";
+    document.getElementById("progress-sub").textContent = gDone === GATES.length
+      ? "G0–G8 已全部拍板完成！点击下方按钮复制后贴回对话，即可冻结 PRD。"
+      : (gDone === 0 && eDone === 0 ? "状态：等待你的决定，未预填任何答案。" : "草稿已自动保存在本地浏览器；可继续点选或随时复制当前进度。");
+    document.getElementById("progress-bar").style.width = ((gDone / GATES.length) * 100) + "%";
+    document.getElementById("export-badge").textContent = gDone + " / " + GATES.length + " 拍板 · " + eDone + " / " + EXPLAIN_QS.length + " 校准";
+    document.getElementById("oneline-preview").textContent = buildOneLineGates();
+  }
+
+  /* ── Copy, Download, Reset, Theme ─────────────────────────── */
+  function copyText(txt, btn, toastId, msg) {
+    function done() {
+      var toast = document.getElementById(toastId);
+      if (toast) toast.textContent = msg;
+      if (btn) {
+        btn.classList.add("copied");
+        setTimeout(function () { btn.classList.remove("copied"); }, 1400);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+    } else {
+      fallbackCopy(txt, done);
+    }
+  }
+  function fallbackCopy(txt, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function resetAll() {
+    state = emptyState();
+    saveState();
+    renderQuestionGroup("explain-questions", "explain", EXPLAIN_QS);
+    renderQuestionGroup("gate-questions", "gates", GATES);
+    syncSummary();
+    document.getElementById("export-toast").textContent = "已清空全部选项与本地草稿（恢复 0 / 9 空态）。";
+  }
+
+  document.getElementById("btn-copy-prompt").addEventListener("click", function () {
+    copyText(buildRefactoredPrompt(), this, "pt-toast", "已复制重构后的提示词，可直接粘贴到任意对话。");
+  });
+  document.getElementById("btn-copy-all").addEventListener("click", function () {
+    copyText(buildMarkdownReply(), this, "export-toast", "已复制全部 Markdown 回答（含 E1–E3 与 G0–G8）。");
+  });
+  document.getElementById("btn-copy-gates").addEventListener("click", function () {
+    copyText(buildOneLineGates(), this, "export-toast", "已复制 G0–G8 一行拍板串。");
+  });
+  document.getElementById("btn-download-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(buildExportJson(), null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "dsh-live-share-decisions.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+    document.getElementById("export-toast").textContent = "已触发下载 dsh-live-share-decisions.json。";
+  });
+  document.getElementById("btn-reset-top").addEventListener("click", resetAll);
+  document.getElementById("btn-reset-bottom").addEventListener("click", resetAll);
+
+  document.getElementById("btn-theme").addEventListener("click", function () {
+    var cur = document.body.getAttribute("data-theme");
+    var next = cur === "dark" ? "light" : "dark";
+    document.body.setAttribute("data-theme", next);
+    this.textContent = next === "dark" ? "亮色" : "暗色";
+  });
+
+  /* ── Init ─────────────────────────────────────────────────── */
+  renderPipeDetail();
+  renderTrapTabs();
+  renderTrapStage();
+  renderGlossary();
+  renderPromptPreview();
+  renderQuestionGroup("explain-questions", "explain", EXPLAIN_QS);
+  renderQuestionGroup("gate-questions", "gates", GATES);
+  syncSummary();
+
+  window.__EXPLAINER__ = {
+    state: function () { return state; },
+    exportJson: buildExportJson,
+    oneLineG0G8: buildOneLineGates,
+    markdownReply: buildMarkdownReply,
+    promptText: buildRefactoredPrompt,
+    glossaryCount: function () { return GLOSSARY.length; },
+    gatesCount: function () { return GATES.length; }
+  };
+})();
+</script>
+</body>
+</html>
