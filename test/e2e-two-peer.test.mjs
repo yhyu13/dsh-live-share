@@ -649,6 +649,41 @@ describe('dsh-live-share Dual-Peer HTTPS/WSS E2E Suite (AC-01..AC-09 + Council B
     assert.ok(restartedGuest.sessions.has('sess-after-restart'))
   })
 
+  it('P1-fix: Guest drops stale cached sessions absent from ready.sessions instead of failing backfill with SESSION_NOT_FOUND', async () => {
+    const { runtime, host, guest } = await startPair()
+    const stale = runtime.createSession({ sessionId: 'sess-will-vanish', title: 'Stale Session' })
+    await guest.pair(host.createPairing().pairingString, { deviceName: 'Guest-Stale' })
+    assert.ok(guest.sessions.has('sess-will-vanish'), 'guest cached the session after pairing')
+
+    // Simulate a Host restart that no longer has that session: guest keeps its old cache.
+    await guest.stop()
+    await host.stop()
+    const newRuntime = new InMemoryWorkspaceRuntime({ workspaceId: 'ws-alpha', workspaceName: 'Alpha Project', workspaceDir: hostWorkspace })
+    const newHost = new LiveShareHostService({
+      host: '127.0.0.1',
+      port: 0,
+      controlPort: 0,
+      workspaceId: 'ws-alpha',
+      workspaceName: 'Alpha Project',
+      workspaceDir: hostWorkspace,
+      stateDir: hostStateDir,
+      runtime: newRuntime,
+    })
+    await newHost.start()
+    cleanups.push(() => newHost.stop())
+
+    const again = new LiveShareClientBridge({ listenPort: 0, statePath: path.join(guestStateDir, 'guest-state.json'), autoReconnect: false })
+    await again.start({ autoConnect: false })
+    cleanups.push(() => again.stop())
+    // reconnect to the same port: patch the saved host/port to the newHost's endpoint
+    again.credentials.host = '127.0.0.1'
+    again.credentials.port = newHost.port
+    again.credentials.fingerprintSha256 = newHost.certPair.fingerprintSha256
+    await again.connectWebSocket()
+    assert.equal(again.connected, true, 'guest must reconnect despite a vanished cached session')
+    assert.equal(again.sessions.has('sess-will-vanish'), false, 'stale session cache entry must be dropped')
+  })
+
   it('AC-09 + B01 (OPUS-01 held-body kill-race PoC) + B06 (stop during connect + terminal kick) + B09 (rebind & restart)', async () => {
     const { runtime, host, guest: guestA } = await startPair({ responseDelayMs: 5 })
     const sess = runtime.createSession({ sessionId: 'sess-kill', title: 'Kill Switch Session' })

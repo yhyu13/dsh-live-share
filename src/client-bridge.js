@@ -756,6 +756,15 @@ export class LiveShareClientBridge extends EventEmitter {
       if (data.type === 'ready') {
         this.lastReadyPayload = data
         if (Array.isArray(data.sessions)) {
+          const hostSids = new Set(data.sessions.map((s) => s.sessionId).filter(Boolean))
+          // P1-fix: Drop stale cached sessions the Host no longer reports, so backfill
+          // of a vanished session cannot fail the whole ready handshake (SESSION_NOT_FOUND).
+          for (const sid of Array.from(this.sessions.keys())) {
+            if (!hostSids.has(sid)) {
+              this.sessions.delete(sid)
+              this.sessionCursors.delete(sid)
+            }
+          }
           for (const s of data.sessions) {
             this.sessions.set(s.sessionId, s)
             let st = this._ensureCursorState(s.sessionId)

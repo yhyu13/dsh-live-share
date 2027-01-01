@@ -1,6 +1,6 @@
 {
   "mode": "negative",
-  "generatedAt": "2027-01-01T02:43:09.594Z",
+  "generatedAt": "2027-01-01T13:59:09.217Z",
   "expectedExitCode": 1,
   "summary": {
     "passed": 0,
@@ -33,7 +33,7 @@
           "fail": 1,
           "skipped": 0,
           "cancelled": 0,
-          "durationMs": 69.3074
+          "durationMs": 70.6431
         }
       }
     }

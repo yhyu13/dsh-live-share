@@ -1,6 +1,6 @@
 {
   "mode": "normal",
-  "generatedAt": "2027-01-01T02:43:08.576Z",
+  "generatedAt": "2027-01-01T13:59:09.365Z",
   "repoRoot": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share",
   "summary": {
     "passed": 17,
@@ -12,11 +12,11 @@
     {
       "id": "V01_GIT_NS",
       "status": "pass",
-      "detail": "feature branch isolated and main untouched at d0cc491",
+      "detail": "branch/main state consistent (pre-merge feature branch or merged v1.0.1 main)",
       "evidence": {
-        "branch": "feat/v1.0.1-real-dsh-adapter",
-        "head": "ce8ee90a90f9f7209476fb217edb379ae80eefde",
-        "main": "d0cc4919701fa71a456db0902dc9760e9ed85799"
+        "branch": "main",
+        "head": "d45c369f2e5179b0ce2b9393fad3c2c2fe48234b",
+        "main": "d45c369f2e5179b0ce2b9393fad3c2c2fe48234b"
       }
     },
     {
@@ -160,7 +160,7 @@
     {
       "id": "V05_UNIT_PROTO",
       "status": "pass",
-      "detail": "Protocol unit tests: 10/10 tests passed in 548.6863ms",
+      "detail": "Protocol unit tests: 10/10 tests passed in 532.6156ms",
       "evidence": {
         "command": "node --test test/protocol.test.mjs",
         "exitCode": 0,
@@ -169,13 +169,13 @@
         "fail": 0,
         "skipped": 0,
         "cancelled": 0,
-        "durationMs": 548.6863
+        "durationMs": 532.6156
       }
     },
     {
       "id": "V06_UNIT_SEC",
       "status": "pass",
-      "detail": "Security/TOFU-TLS/KillSwitch unit tests: 7/7 tests passed in 122.9996ms",
+      "detail": "Security/TOFU-TLS/KillSwitch unit tests: 7/7 tests passed in 124.7458ms",
       "evidence": {
         "command": "node --test test/security.test.mjs",
         "exitCode": 0,
@@ -184,13 +184,13 @@
         "fail": 0,
         "skipped": 0,
         "cancelled": 0,
-        "durationMs": 122.9996
+        "durationMs": 124.7458
       }
     },
     {
       "id": "V07_UNIT_UPLOAD",
       "status": "pass",
-      "detail": "Upload Quarantine unit tests: 4/4 tests passed in 84.8873ms",
+      "detail": "Upload Quarantine unit tests: 4/4 tests passed in 89.3549ms",
       "evidence": {
         "command": "node --test test/upload-quarantine.test.mjs",
         "exitCode": 0,
@@ -199,13 +199,13 @@
         "fail": 0,
         "skipped": 0,
         "cancelled": 0,
-        "durationMs": 84.8873
+        "durationMs": 89.3549
       }
     },
     {
       "id": "V08_UNIT_PROXY",
       "status": "pass",
-      "detail": "Workspace Attachment Proxy unit tests: 4/4 tests passed in 135.4357ms",
+      "detail": "Workspace Attachment Proxy unit tests: 4/4 tests passed in 141.2101ms",
       "evidence": {
         "command": "node --test test/attachment-proxy.test.mjs",
         "exitCode": 0,
@@ -214,13 +214,13 @@
         "fail": 0,
         "skipped": 0,
         "cancelled": 0,
-        "durationMs": 135.4357
+        "durationMs": 141.2101
       }
     },
     {
       "id": "V09_CORDIS_PKG",
       "status": "pass",
-      "detail": "Cordis plugin suite: 6/6 tests passed in 212.8609ms; zero third-party deps & cordis.patch.yml verified",
+      "detail": "Cordis plugin suite: 6/6 tests passed in 229.8033ms; zero third-party deps & cordis.patch.yml verified",
       "evidence": {
         "command": "node --test test/cordis-plugin.test.mjs",
         "exitCode": 0,
@@ -229,7 +229,7 @@
         "fail": 0,
         "skipped": 0,
         "cancelled": 0,
-        "durationMs": 212.8609,
+        "durationMs": 229.8033,
         "packageName": "dsh-live-share",
         "packageVersion": "1.0.0",
         "runtimeDepCount": 0,
@@ -244,7 +244,7 @@
         "hostServiceBytes": 99861,
         "startHostBytes": 3701,
         "wildcardBindExitCode": 1,
-        "wildcardBindStderr": "(node:40260) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[dsh-live-share Host Error] Wildcard bind "
+        "wildcardBindStderr": "(node:46300) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[dsh-live-share Host Error] Wildcard bind "
       }
     },
     {
@@ -269,16 +269,16 @@
     {
       "id": "V12_E2E_LOCAL",
       "status": "pass",
-      "detail": "Local dual-peer HTTPS/WSS E2E suite: 7/7 tests passed in 4726.1669ms",
+      "detail": "Local dual-peer HTTPS/WSS E2E suite: 8/8 tests passed in 4769.6584ms",
       "evidence": {
         "command": "node --test test/e2e-two-peer.test.mjs",
         "exitCode": 0,
-        "tests": 7,
-        "pass": 7,
+        "tests": 8,
+        "pass": 8,
         "fail": 0,
         "skipped": 0,
         "cancelled": 0,
-        "durationMs": 4726.1669
+        "durationMs": 4769.6584
       }
     },
     {
@@ -373,9 +373,9 @@
       "status": "skip",
       "detail": "pre-commit verification phase; clean working tree & commit verified in S7 with --require-clean-git",
       "evidence": {
-        "dirtyEntryCount": 14,
-        "remotes": "",
-        "latestCommit": "ce8ee90 feat(v1.0.0): implement dsh-live-share plugin, specs, tests, council review, and workbench deliverables"
+        "dirtyEntryCount": 9,
+        "remotes": "origin\thttps://github.com/yhyu13/dsh-live-share.git (fetch)\norigin\thttps://github.com/yhyu13/dsh-live-share.git (push)",
+        "latestCommit": "d45c369 evidence(v1.0.1): first live physical two-PC link (AC01-AC04 pass, AC05-AC09 pending)"
       }
     },
     {
