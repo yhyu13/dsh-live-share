@@ -94,7 +94,7 @@ async function main() {
     '  name: "@deepseek-ai/dsh-agent-default-model"',
     '  config:',
     '    provider: workbuddy',
-    '    model: glm-5.3-flash',
+    '    model: ' + JSON.stringify(process.env.DSHLS_MODEL || 'deepseek-v4.1-flash-paid'),
     '- id: llm-workbuddy',
     '  name: dsh-workbuddy-bridge',
   ].join('\n') + '\n'

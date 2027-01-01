@@ -13,8 +13,11 @@ const CONTROL = Number(process.env.DSHLS_CONTROL_PORT || 8931)
 
 function httpJson({ port, path: p, method = 'GET', body, headers = {} }) {
   return new Promise((resolve, reject) => {
-    const data = body === undefined ? null : Buffer.from(JSON.stringify(body))
-    const req = http.request({ hostname: '127.0.0.1', port, path: p, method, headers: { 'Content-Type': 'application/json', Host: '127.0.0.1:' + port, Origin: 'http://127.0.0.1:' + port, ...(data ? { 'Content-Length': data.length } : {}), ...headers } }, (res) => {
+    const isRaw = Buffer.isBuffer(body)
+    const data = body === undefined ? null : (isRaw ? body : Buffer.from(JSON.stringify(body)))
+    const ct = isRaw ? (headers['Content-Type'] || 'application/octet-stream') : 'application/json'
+    const sendHeaders = { ...headers, 'Content-Type': ct, Host: '127.0.0.1:' + port, Origin: 'http://127.0.0.1:' + port, ...(data ? { 'Content-Length': data.length } : {}) }
+    const req = http.request({ hostname: '127.0.0.1', port, path: p, method, headers: sendHeaders }, (res) => {
       let t = ''; res.setEncoding('utf8'); res.on('data', (c) => t += c); res.on('end', () => { let j = null; try { j = JSON.parse(t) } catch {}; resolve({ status: res.statusCode, json: j, text: t }) })
     })
     req.on('error', reject); if (data) req.write(data); req.end()

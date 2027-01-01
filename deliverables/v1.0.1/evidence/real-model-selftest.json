@@ -1,0 +1,41 @@
+{
+  "kind": "real-model-host-selftest",
+  "at": "2027-01-01T14:01:49.203Z",
+  "host": "DESKTOP-QE51K9H",
+  "model": "deepseek-v4.1-flash-paid (workbuddy provider via dsh-workbuddy-bridge)",
+  "previousFailure": "glm-5.3-flash returned HTTP 429 workbuddy upstream soft_rate (reset 2027-01-02 14:12 UTC+8)",
+  "runs": [
+    {
+      "mode": "text",
+      "connected": true,
+      "sessionId": "session-4abbfd89-3405-4279-842e-7706f8d2a72c",
+      "replySeq": 2,
+      "replyKind": "assistant_message",
+      "replyText": "SELFTEST_REAL_MODEL_OK",
+      "echo": false
+    },
+    {
+      "mode": "image",
+      "connected": true,
+      "sessionId": "session-e5e264a7-9f68-4bbc-84d7-e908f3c381ac",
+      "upload": {
+        "status": 201,
+        "detectedKind": "png",
+        "dimensions": {
+          "width": 1,
+          "height": 1,
+          "pixels": 1
+        }
+      },
+      "replySeq": 2,
+      "replyKind": "assistant_message",
+      "replyText": "... the image appears as a solid red square ...",
+      "echo": false
+    }
+  ],
+  "fixesIncluded": [
+    "guest stale cached sessions pruned on ready handshake (prevents SESSION_NOT_FOUND reconnect loop after host restart)",
+    "real-DSH LAN host harness (test/real-dsh-host-lan.mjs) with workbuddy bridge linked + agent-default-model config"
+  ],
+  "note": "Host-side self-test used a temporary in-process guest bridge over the real TLS/WS host. Physical guest machine still needs to re-run AC-05-R / AC-06-R against this host."
+}
