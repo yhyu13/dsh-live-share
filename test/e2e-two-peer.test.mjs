@@ -301,7 +301,8 @@ describe('dsh-live-share Dual-Peer HTTPS/WSS E2E Suite (AC-01..AC-09 + Council B
     assert.ok(hostUiRes.text.includes('同等权限'))
     assert.ok(hostUiRes.text.includes('一键急停'))
     assert.ok(hostUiRes.text.includes('overflow-wrap: anywhere'), 'UI-BUG-01 audit-row wrapping rule present')
-    assert.ok(hostUiRes.text.includes('pairing-qr-svg'), 'B09 offline SVG pairing matrix present')
+    assert.ok(hostUiRes.text.includes('pairing-fingerprint-card'), 'B09 fingerprint verify card present (fake QR removed)')
+    assert.ok(!hostUiRes.text.includes('pairing-qr-svg'), 'fake QR matrix must not exist anymore')
   })
 
   it('AC-04 + B04 + OPUS-03: equal-permission tool exec, >=20 turns, interrupt (TOOL_OUTCOME_UNKNOWN), scoped idempotency rollback + 409 in-progress + required clientMsgId', async () => {

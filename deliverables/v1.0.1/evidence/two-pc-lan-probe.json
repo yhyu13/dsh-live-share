@@ -1,0 +1,26 @@
+{
+  "kind": "two-pc-lan-probe",
+  "at": "2027-01-01T05:32:23.791Z",
+  "host": "DESKTOP-QE51K9H",
+  "observed": {
+    "lanIp": "192.168.1.80",
+    "peerIp": "192.168.1.4",
+    "peerPing": false,
+    "peerArpState": "Reachable",
+    "gatewayPing": true,
+    "selfHostStatusHttp401NoToken": true,
+    "selfGuestConnectedViaLan": true,
+    "listenersBeforeStop": [
+      "192.168.1.80:8930",
+      "127.0.0.1:8931",
+      "127.0.0.1:8932"
+    ],
+    "dshGuiLoopbackOnly": "http://127.0.0.1:63845",
+    "desktopProfileHasDshLiveShare": false,
+    "desktopProfileHasDshShare": "0.7.1",
+    "firewallProfilesOn": true,
+    "firewallPrivateDefaultInbound": "BlockInbound",
+    "canAddFirewallRuleAsNonAdmin": false
+  },
+  "conclusion": "另一台看到的是导出型 dsh-share；我们的 dsh-live-share 未装在本机 profile 中，Host 也只在临时独立进程验证过 LAN 可达。对端 ping 不通、防火墙 Private 默认 BlockInbound，是非管理员无法放行 TCP 8930 的直接障碍。"
+}

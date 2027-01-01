@@ -26,8 +26,18 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const REPO_ROOT = path.resolve(__dirname, '..')
 const DELIVERABLES_DIR = path.join(REPO_ROOT, 'deliverables', 'v1.0.0')
-const EVIDENCE_DIR = path.join(DELIVERABLES_DIR, 'evidence')
-const SKILL_CHECK_SCRIPT = 'C:\\Users\\yuhang\\.agents\\skills\\expert-thinking-distiller\\scripts\\check.py'
+// v1.0.0 is frozen: v1.0.1 evidence must never write into it.
+const OUT_DELIVERABLES_DIR = path.join(REPO_ROOT, 'deliverables', 'v1.0.1')
+const EVIDENCE_DIR = path.join(OUT_DELIVERABLES_DIR, 'evidence')
+const SOURCE_EVIDENCE_DIR = path.join(DELIVERABLES_DIR, 'evidence')
+// Cross-machine: resolve the skill checker through env, HOME, or the local install;
+// never hardcode one user's profile path (P0-5).
+const SKILL_CHECK_SCRIPT = process.env.DSH_LIVE_SHARE_SKILL_CHECK
+  || [
+    path.join(os.homedir(), '.agents', 'skills', 'expert-thinking-distiller', 'scripts', 'check.py'),
+    path.join(os.homedir(), '.dsh', 'skills', 'expert-thinking-distiller', 'scripts', 'check.py'),
+    path.join(os.homedir(), 'AppData', 'Roaming', 'Cindy', 'codex-home', 'skills', 'expert-thinking-distiller', 'scripts', 'check.py'),
+  ].find((p) => fs.existsSync(p)) || path.join(os.homedir(), '.agents', 'skills', 'expert-thinking-distiller', 'scripts', 'check.py')
 
 function runCmd(cmd, args, options = {}) {
   const start = Date.now()
@@ -122,8 +132,10 @@ function checkV01GitNs() {
   const headHash = runCmd('git', ['rev-parse', 'HEAD'])
   const issues = []
   const br = branch.stdout.trim()
-  if (branch.status !== 0 || br !== 'feat/spec-001-live-share-v1') {
-    issues.push(`expected branch feat/spec-001-live-share-v1, got "${br}"`)
+  // v1.0.1 builds on a dedicated feature branch; main must stay frozen at d0cc491.
+  const allowedBranches = new Set(['feat/spec-001-live-share-v1', 'feat/v1.0.1-real-dsh-adapter'])
+  if (branch.status !== 0 || !allowedBranches.has(br)) {
+    issues.push(`expected feature branch (feat/...), got "${br}"`)
   }
   if (mainHash.status !== 0 || !mainHash.stdout.trim().startsWith('d0cc491')) {
     issues.push(`expected main untouched at d0cc491..., got "${mainHash.stdout.trim()}"`)
@@ -280,8 +292,8 @@ function checkV11ClientUi() {
   if (guestHtml.includes('<link')) issues.push('Guest Dialog HTML contains <link> tag')
   if (hostHtml.includes('<link')) issues.push('Host Control HTML contains <link> tag')
 
-  const guestPng = readPngDimensions(path.join(EVIDENCE_DIR, 'guest-dialog-live.png'))
-  const hostPng = readPngDimensions(path.join(EVIDENCE_DIR, 'host-control-live.png'))
+  const guestPng = readPngDimensions(path.join(SOURCE_EVIDENCE_DIR, 'guest-dialog-live.png'))
+  const hostPng = readPngDimensions(path.join(SOURCE_EVIDENCE_DIR, 'host-control-live.png'))
   if (guestPng && guestPng.bytes < 10_000) issues.push(`guest-dialog-live.png unexpectedly small (${guestPng.bytes}B)`)
   if (hostPng && hostPng.bytes < 10_000) issues.push(`host-control-live.png unexpectedly small (${hostPng.bytes}B)`)
 
@@ -312,6 +324,16 @@ function checkWikiLint() {
 }
 
 function checkSkillAudit() {
+  // The external distiller checker is a local developer tool and may be archived
+  // on another machine. Report it honestly as skipped when absent; never fake pass.
+  if (!fs.existsSync(SKILL_CHECK_SCRIPT)) {
+    return {
+      id: 'V12C_SKILL_CHECK',
+      status: 'skip',
+      detail: 'external expert-thinking-distiller check.py is not installed on this machine (set DSH_LIVE_SHARE_SKILL_CHECK to enable)',
+      evidence: { command: 'check.py presence probe', exitCode: null, path: SKILL_CHECK_SCRIPT },
+    }
+  }
   const res = runCmd('python', ['-B', SKILL_CHECK_SCRIPT, 'skills/dsh-live-share-expert'])
   let parsed = null
   try {
@@ -393,7 +415,7 @@ function checkV15Deliverables(strictDeliverables) {
   if (missing.length) issues.push(`missing deliverables: ${missing.join(', ')}`)
   if (strictDeliverables) {
     for (const png of ['workbench-desktop.png', 'workbench-mobile.png', 'guest-dialog-live.png', 'host-control-live.png']) {
-      const dim = readPngDimensions(path.join(EVIDENCE_DIR, png))
+      const dim = readPngDimensions(path.join(SOURCE_EVIDENCE_DIR, png))
       if (!dim || dim.bytes < 5000) issues.push(`missing or tiny screenshot evidence/${png}`)
     }
     for (const dpng of ['dependency-graph.png', 'session-plan.png', 'data-flow.png']) {

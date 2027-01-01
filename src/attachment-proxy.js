@@ -233,7 +233,9 @@ export class WorkspaceAttachmentProxy {
     const meta = verdict.meta;
     let bodyBuf;
     try {
-      if (Buffer.isBuffer(meta.buffer) || meta.buffer instanceof Uint8Array) {
+      if (typeof meta.fetchBuffer === "function") {
+        bodyBuf = Buffer.from(await meta.fetchBuffer());
+      } else if (Buffer.isBuffer(meta.buffer) || meta.buffer instanceof Uint8Array) {
         bodyBuf = Buffer.isBuffer(meta.buffer) ? meta.buffer : Buffer.from(meta.buffer);
       } else {
         const diskPath = meta.absolutePath || meta.filePath;

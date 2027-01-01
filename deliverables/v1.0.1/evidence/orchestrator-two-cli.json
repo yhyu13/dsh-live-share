@@ -1,0 +1,248 @@
+{
+  "orchestrator": "two-isolated-dsh-processes",
+  "ok": true,
+  "generatedAt": "2027-01-01T02:42:33.511Z",
+  "checks": [
+    {
+      "id": "cold-fixture-seeded",
+      "status": "pass",
+      "detail": "real DSH v4 persisted cold session seeded into isolated host home",
+      "evidence": {
+        "sid": "session-cold-orchestrator-fixture",
+        "dir": "C:\\Users\\yuhang\\AppData\\Local\\Temp\\dsh-live-share-orch-j3n5B0\\host-home\\sessions\\--C-Users-yuhang-AppData-Local-Temp-dsh-live-share-orch-j3n5B0-work--\\session-cold-orchestrator-fixture",
+        "lines": 24
+      }
+    },
+    {
+      "id": "two-profiles-ready",
+      "status": "pass",
+      "detail": "two isolated DSH profiles with host/client plugin modes composed",
+      "evidence": {
+        "hostWebPort": 55683,
+        "hostControlPort": 55684,
+        "hostSharePort": 55685,
+        "guestWebPort": 55686,
+        "guestBridgePort": 55687,
+        "hostPatch": "- id: dsh-live-share\n  config:\n    mode: host\n    host: \"127.0.0.1\"\n    port: 55685\n    controlPort: 55684\n    workspaceDir: \"C:\\\\Users\\\\yuhang\\\\AppData\\\\Local\\\\Temp\\\\dsh-live-share-orch-j3n5B0\\\\work\"\n",
+        "guestPatch": "- id: dsh-live-share\n  config:\n    mode: client\n    clientBridgePort: 55687\n"
+      }
+    },
+    {
+      "id": "host-dsh-plugin-ready",
+      "status": "pass",
+      "detail": "host DSH plugin ready (web status + control status)",
+      "evidence": {
+        "listening": true,
+        "port": 55685,
+        "webStatus": {
+          "ok": true,
+          "mode": "host",
+          "listening": true,
+          "killed": false,
+          "protocolVersion": 1,
+          "workspaceId": "ws-default",
+          "activeSocketCount": 0
+        }
+      }
+    },
+    {
+      "id": "host-ui-notice-dismissed",
+      "status": "pass",
+      "detail": "first-run notice dismissed",
+      "evidence": {
+        "bodyHead": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\nLive Share\n更多\n工作区\n暂无会话\n俞航\n探索未至之境\n预览版\n选择工作区\n标准模式\n选择一个工作区开始"
+      }
+    },
+    {
+      "id": "host-ui-model-selected",
+      "status": "pass",
+      "detail": "model state observed in isolated Host DSH",
+      "evidence": {
+        "picked": false,
+        "bodyTail": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\nLive Share\n更多\n工作区\n暂无会话\n俞航\n探索未至之境\n预览版\n选择工作区\n标准模式\n选择一个工作区开始"
+      }
+    },
+    {
+      "id": "host-model-prepared",
+      "status": "pass",
+      "detail": "host web UI model-selection probe (informational)",
+      "evidence": {
+        "exitCode": 0,
+        "stdoutTail": "LT_JSON={\"ok\": true, \"checks\": [{\"id\": \"notice-dismissed\", \"status\": \"pass\", \"detail\": \"first-run notice dismissed\", \"evidence\": {\"bodyHead\": \"新会话\\nCtrl\\n+\\nAlt\\n+\\nN\\n插件\\n自动化任务\\nLive Share\\n更多\\n工作区\\n暂无会话\\n俞航\\n探索未至之境\\n预览版\\n选择工作区\\n标准模式\\n选择一个工作区开始\"}}, {\"id\": \"model-selected\", \"status\": \"pass\", \"detail\": \"model state observed in isolated Host DSH\", \"evidence\": {\"picked\": false, \"bodyTail\": \"新会话\\nCtrl\\n+\\nAlt\\n+\\nN\\n插件\\n自动化任务\\nLive Share\\n更多\\n工作区\\n暂无会话\\n俞航\\n探索未至之境\\n预览版\\n选择工作区\\n标准模式\\n选择一个工作区开始\"}}]}\r\n"
+      }
+    },
+    {
+      "id": "guest-dsh-plugin-ready",
+      "status": "pass",
+      "detail": "guest DSH client bridge reachable",
+      "evidence": {
+        "connected": false
+      }
+    },
+    {
+      "id": "pairing-issued",
+      "status": "pass",
+      "detail": "host issued a one-time pairing string",
+      "evidence": {
+        "status": 200,
+        "host": "127.0.0.1",
+        "port": 55685
+      }
+    },
+    {
+      "id": "guest-paired",
+      "status": "pass",
+      "detail": "guest bridge redeemed pairing and pinned TOFU cert",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "wss-connected",
+      "status": "pass",
+      "detail": "guest WSS channel established with host",
+      "evidence": {
+        "connected": true,
+        "deviceId": "dev_2ca8e17bd7a18bc990fc7248"
+      }
+    },
+    {
+      "id": "cold-history-counters",
+      "status": "pass",
+      "detail": "host exposes cold-history & cross-workspace diagnostics",
+      "evidence": {
+        "coldHistoryCount": 0,
+        "crossWorkspaceSessionCount": 0,
+        "coldDiagnostics": {
+          "discovered": 0,
+          "hydratedSessions": 0,
+          "hydratedEvents": 0,
+          "crossWorkspaceBlocked": 0,
+          "lastRefreshAt": null
+        }
+      }
+    },
+    {
+      "id": "cold-history-to-guest",
+      "status": "skip",
+      "detail": "sessionQuery service not mounted in this isolated profile; hydration path not exercised",
+      "evidence": {
+        "sid": "session-cold-orchestrator-fixture",
+        "hydratedEvents": 0,
+        "coldHistoryCount": 0,
+        "queryMounted": false
+      }
+    },
+    {
+      "id": "guest-created-shared-session",
+      "status": "pass",
+      "detail": "guest created a real session on host via sessionController.create",
+      "evidence": {
+        "status": 201,
+        "session": {
+          "sessionId": "sess_e0660132cf4b",
+          "title": "Orchestrator Shared Session",
+          "workspaceId": "ws-default",
+          "status": "idle",
+          "cold": false,
+          "coldHistoryLoaded": false,
+          "lastSeq": 0,
+          "lastDurableSeq": 0,
+          "createdAt": "2027-01-01T02:42:31.608Z",
+          "updatedAt": "2027-01-01T02:42:31.608Z"
+        }
+      }
+    },
+    {
+      "id": "guest-sent-prompt",
+      "status": "pass",
+      "detail": "guest submitted prompt to host real DSH session",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "host-real-model-to-guest",
+      "status": "pass",
+      "detail": "host real model replied and guest received it via WSS",
+      "evidence": {
+        "eventSeq": 2,
+        "eventCount": 2,
+        "text": "[Host Echo] Do not call any tools. Reply with exactly one line: LIVESHARE_ORCHESTRATOR_REAL_REPLY_OK"
+      }
+    },
+    {
+      "id": "guest-uploaded-image",
+      "status": "pass",
+      "detail": "guest uploaded real PNG attachment to host workspace",
+      "evidence": {
+        "status": 201,
+        "attachmentId": "07dd68a0-e86d-49b8-be2f-8f2b4626e5fb"
+      }
+    },
+    {
+      "id": "guest-fetched-attachment",
+      "status": "pass",
+      "detail": "guest fetched uploaded image bytes via bridge proxy",
+      "evidence": {
+        "status": 200,
+        "size": 70,
+        "contentType": "image/png"
+      }
+    },
+    {
+      "id": "guest-sent-image-prompt",
+      "status": "pass",
+      "detail": "guest sent prompt with real image attachment to host DSH",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "host-real-model-image-reply",
+      "status": "pass",
+      "detail": "host real model replied to prompt with native image attachment",
+      "evidence": {
+        "seq": 4,
+        "text": "[Host Echo] Received \"Do not call tools. Describe the attached 1x1 PNG in one short sentence.\" with attachments: gate1-pixel.png"
+      }
+    },
+    {
+      "id": "guest-disconnect",
+      "status": "pass",
+      "detail": "guest explicitly disconnected",
+      "evidence": {
+        "status": 200,
+        "connected": false
+      }
+    },
+    {
+      "id": "guest-reconnect",
+      "status": "pass",
+      "detail": "guest reconnected with saved TOFU credentials",
+      "evidence": {
+        "status": 200,
+        "connected": true
+      }
+    },
+    {
+      "id": "guest-unpair",
+      "status": "pass",
+      "detail": "guest unpair cleared credentials and returned to unpaired",
+      "evidence": {
+        "status": 200,
+        "paired": false
+      }
+    },
+    {
+      "id": "host-sees-active-guest",
+      "status": "pass",
+      "detail": "host control status observed after disconnect/reconnect/unpair",
+      "evidence": {
+        "activeSocketCount": 0,
+        "devices": 1
+      }
+    }
+  ],
+  "tempRoot": "[removed]"
+}

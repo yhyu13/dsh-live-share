@@ -229,17 +229,46 @@ function extractBearerToken(req) {
   return match ? match[1].trim() : null
 }
 
+function certCoversSans(x509, hostIp, extraSans = []) {
+  try {
+    if (!hostIp || !x509.checkIP(hostIp)) return false
+    for (const raw of extraSans) {
+      if (typeof raw !== 'string' || !raw.trim()) continue
+      const s = raw.trim()
+      if (s.toUpperCase().startsWith('IP:')) {
+        if (!x509.checkIP(s.slice(3).trim())) return false
+      } else if (s.toUpperCase().startsWith('DNS:')) {
+        if (!x509.checkHost(s.slice(4).trim())) return false
+      } else if (!x509.checkIP(s)) return false
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
+function collectLocalInterfaceSans() {
+  try {
+    return listCandidateInterfaces()
+      .filter((c) => c && c.address && c.kind !== 'loopback' && (c.family === 'IPv4' || c.family === 4))
+      .map((c) => 'IP:' + c.address)
+  } catch {
+    return []
+  }
+}
+
 /**
- * Loads an existing persistent TOFU-TLS certificate for `hostIp` if still valid,
- * or generates and atomically persists a new ECDSA P-256 cert (P0-3).
+ * Loads an existing persistent TOFU-TLS certificate when its SAN still covers
+ * `hostIp` and every requested SAN (so switching LAN <-> Tailscale keeps the
+ * same key and fingerprint), or generates and atomically persists a new
+ * ECDSA P-256 cert (P0-3 / P0-5).
  */
-function loadOrCreatePersistentCert({ certPath, hostIp, extraSans = [], forceRotate = false }) {
+export function loadOrCreatePersistentCert({ certPath, hostIp, extraSans = [], forceRotate = false }) {
   if (!forceRotate && certPath && fsSync.existsSync(certPath)) {
     try {
       const parsed = JSON.parse(fsSync.readFileSync(certPath, 'utf8'))
       if (
         parsed &&
-        parsed.host === hostIp &&
         typeof parsed.keyPem === 'string' &&
         typeof parsed.certPem === 'string' &&
         typeof parsed.fingerprintSha256 === 'string'
@@ -247,7 +276,12 @@ function loadOrCreatePersistentCert({ certPath, hostIp, extraSans = [], forceRot
         const x509 = new crypto.X509Certificate(parsed.certPem)
         const validToMs = Date.parse(x509.validTo)
         const actualFp = computeCertFingerprintSha256(parsed.certPem)
-        if (Number.isFinite(validToMs) && validToMs - Date.now() > 24 * 60 * 60 * 1000 && actualFp === parsed.fingerprintSha256) {
+        if (
+          Number.isFinite(validToMs) &&
+          validToMs - Date.now() > 24 * 60 * 60 * 1000 &&
+          actualFp === parsed.fingerprintSha256 &&
+          certCoversSans(x509, hostIp, extraSans)
+        ) {
           return {
             keyPem: parsed.keyPem,
             certPem: parsed.certPem,
@@ -332,6 +366,8 @@ export class InMemoryWorkspaceRuntime extends EventEmitter {
       title: session.title,
       workspaceId: session.workspaceId,
       status: session.status,
+      cold: Boolean(session.cold),
+      coldHistoryLoaded: Boolean(session.coldHistoryLoaded),
       lastSeq: session.events.length,
       lastDurableSeq: session.events.length,
       createdAt: session.createdAt,
@@ -783,11 +819,108 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
     return !FORWARDED_DSH_EVENT_TYPES.has(t)
   }
 
+  const origCreateSession = runtime.createSession.bind(runtime)
+
+  const sessionIdOf = (item) => item?.id || item?.sessionId || item?.header?.id || item?.session?.header?.id || item?.session?.id || null
+  const rawTitleOf = (item, sid) => item?.header?.title || item?.meta?.title || item?.title || ('Session ' + String(sid || '').slice(0, 8))
+
+  const extractNativeImages = (ev) => {
+    const content = ev?.data?.message?.content ?? ev?.data?.content ?? ev?.content ?? ev?.message?.content
+    if (!Array.isArray(content)) return []
+    const out = []
+    for (const part of content) {
+      if (part && part.type === 'image' && part.attachment && part.attachment.attachmentId) out.push(part.attachment)
+    }
+    return out
+  }
+
+  const registerNativeImage = (sid, ref) => {
+    const id = ref?.attachmentId
+    if (!id) return null
+    if (!runtime.attachments.has(id)) {
+      const meta = {
+        id,
+        workspaceId,
+        sessionId: sid,
+        safeOriginalName: ref.name || id,
+        mimeType: ref.mediaType || 'application/octet-stream',
+        detectedKind: ref.mediaType || 'image',
+        sizeBytes: ref.bytes ?? null,
+        dimensions: (ref.width && ref.height) ? { width: ref.width, height: ref.height } : null,
+        width: ref.width,
+        height: ref.height,
+        fetchBuffer: async () => {
+          const att = getService('attachments')
+          if (!att || typeof att.readImage !== 'function') {
+            throw Object.assign(new Error('attachments service unavailable'), { code: 'ATTACHMENT_UNAVAILABLE' })
+          }
+          const stored = await att.readImage(ref)
+          return Buffer.from(stored.data)
+        },
+      }
+      runtime.attachments.set(id, meta)
+    }
+    return id
+  }
+
+  const imageDescriptorsFor = (sid, images) => images.map((ref) => {
+    registerNativeImage(sid, ref)
+    return {
+      id: ref.attachmentId,
+      safeOriginalName: ref.name || ref.attachmentId,
+      relativePath: null,
+      sizeBytes: ref.bytes ?? null,
+      detectedKind: ref.mediaType || 'image',
+      mimeType: ref.mediaType || 'application/octet-stream',
+      dimensions: (ref.width && ref.height) ? { width: ref.width, height: ref.height } : null,
+      persistedOnHost: true,
+    }
+  })
+
+  const projectNativeEvent = (ev) => {
+    if (!ev || typeof ev !== 'object' || typeof ev.type !== 'string') return null
+    if (shouldSkipNativeEventType(ev)) return null
+    const role = ev.type === 'user/message' ? 'user' : ev.type === 'tool/result' ? 'tool' : ev.type === 'assistant/message' ? 'assistant' : null
+    if (!role) return null
+    const text = extractTextFromNativeEvent(ev)
+    const images = extractNativeImages(ev)
+    if (!text && images.length === 0 && role !== 'tool') return null
+    const toolCall = (role === 'tool' && ev.toolCall) ? {
+      id: ev.toolCall.id || ev.data?.toolCallId || null,
+      name: ev.toolCall.name || ev.data?.toolName || null,
+      outcome: ev.outcome || ev.data?.outcome || null,
+    } : (role === 'tool' ? {
+      id: ev.data?.toolCallId || null,
+      name: ev.data?.toolName || null,
+      outcome: ev.outcome || ev.data?.outcome || null,
+    } : null)
+    return {
+      role,
+      kind: ev.type === 'tool/result' ? 'tool_result' : (role === 'user' ? 'user_message' : 'assistant_message'),
+      provenance: 'Host',
+      clientMsgId: ev.data?.source?.rpcId || null,
+      text,
+      ...(toolCall ? { toolCall } : {}),
+      images,
+      attachments: images.map((ref) => ({
+        id: ref.attachmentId,
+        safeOriginalName: ref.name || ref.attachmentId,
+        relativePath: null,
+        sizeBytes: ref.bytes ?? null,
+        detectedKind: ref.mediaType || 'image',
+        mimeType: ref.mediaType || 'application/octet-stream',
+        dimensions: (ref.width && ref.height) ? { width: ref.width, height: ref.height } : null,
+        persistedOnHost: true,
+      })),
+      sessionStatus: 'idle',
+    }
+  }
+
   const syncLiveSessionObject = (liveSession) => {
     if (!liveSession || !belongsToWorkspace(liveSession)) return
-    const sid = liveSession.id || liveSession.sessionId
+    const sid = sessionIdOf(liveSession)
     if (!sid || runtime.sessions.has(sid)) return
-    const title = liveSession.header?.title || liveSession.meta?.title || liveSession.title || sid
+    const title = rawTitleOf(liveSession, sid)
     const initialEvents = []
     if (typeof liveSession.deriveMessages === 'function') {
       try {
@@ -796,20 +929,93 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
           for (const msg of derived) {
             if (!msg || msg.role === 'system') continue
             const cleanedText = extractTextFromNativeEvent(msg)
-            if (!cleanedText) continue
-            initialEvents.push({
+            const msgImages = extractNativeImages(msg)
+            if (!cleanedText && msgImages.length === 0) continue
+            const initial = {
               role: msg.role || 'assistant',
               kind: msg.role === 'user' ? 'user_message' : 'assistant_message',
               provenance: msg.provenance || 'Host',
               text: cleanedText,
-            })
+            }
+            if (msgImages.length > 0) {
+              initial.images = msgImages
+              initial.attachments = msgImages.map((ref) => ({ id: ref.attachmentId, safeOriginalName: ref.name || ref.attachmentId, detectedKind: ref.mediaType || 'image', mimeType: ref.mediaType || 'application/octet-stream', sizeBytes: ref.bytes ?? null, dimensions: (ref.width && ref.height) ? { width: ref.width, height: ref.height } : null, persistedOnHost: true }))
+              for (const ref of msgImages) registerNativeImage(sid, ref)
+            }
+            initialEvents.push(initial)
           }
         }
       } catch {}
     }
-    runtime.createSession({ sessionId: sid, title, initialEvents })
+    origCreateSession({ sessionId: sid, title, initialEvents })
+    if (typeof liveSession.deriveMessages !== 'function') {
+      const s = runtime.sessions.get(sid)
+      if (s) { s.cold = true; s.coldHistoryLoaded = false }
+    }
     mirroredNativeIds.add(sid)
   }
+
+  let coldRefreshPromise = null
+  const coldDiagnostics = { discovered: 0, hydratedSessions: 0, hydratedEvents: 0, crossWorkspaceBlocked: 0, lastRefreshAt: null }
+  runtime.coldDiagnostics = coldDiagnostics
+
+  const refreshColdSessions = () => {
+    const sessionQuerySvc = getService('sessionQuery')
+    if (!sessionQuerySvc || typeof sessionQuerySvc.listSessions !== 'function') return Promise.resolve()
+    if (coldRefreshPromise) return coldRefreshPromise
+    coldRefreshPromise = (async () => {
+      try {
+        const cold = await Promise.resolve(sessionQuerySvc.listSessions())
+        coldDiagnostics.lastRefreshAt = new Date().toISOString()
+        if (!Array.isArray(cold)) return
+        for (const item of cold) {
+          const hdr = item?.header ? item.header : item
+          if (!belongsToWorkspace(hdr)) { coldDiagnostics.crossWorkspaceBlocked += 1; continue }
+          syncLiveSessionObject(item)
+          if (runtime.sessions.has(hdr?.id || item?.id)) coldDiagnostics.discovered += 1
+        }
+      } catch (err) {
+        console.error('[dsh-live-share] cold session list failed:', err?.message || err)
+      } finally {
+        coldRefreshPromise = null
+      }
+    })()
+    return coldRefreshPromise
+  }
+  runtime.refreshSessions = refreshColdSessions
+
+  const hydrateSession = async (sid) => {
+    const s = runtime.sessions.get(sid)
+    if (!s) return null
+    if (!s.cold || s.coldHistoryLoaded) return s
+    const sq = getService('sessionQuery')
+    if (!sq || typeof sq.readSession !== 'function') return s
+    try {
+      const snap = await Promise.resolve(sq.readSession(sid))
+      const rawEvents = Array.isArray(snap?.events) ? snap.events : (Array.isArray(snap) ? snap : [])
+      let count = 0
+      for (const raw of rawEvents) {
+        const projected = projectNativeEvent(raw)
+        if (!projected) continue
+        if (projected.images && projected.images.length > 0) {
+          projected.attachments = imageDescriptorsFor(sid, projected.images)
+        }
+        runtime.appendDurableEvent(sid, projected, { silent: true })
+        count += 1
+      }
+      coldDiagnostics.hydratedSessions += 1
+      coldDiagnostics.hydratedEvents += count
+      s.cold = false
+      s.coldHistoryLoaded = true
+      s.status = 'idle'
+      return s
+    } catch (err) {
+      console.error('[dsh-live-share] cold session hydrate failed:', err?.message || err)
+      return s
+    }
+  }
+  runtime.hydrateSession = hydrateSession
+  runtime.registerNativeImage = registerNativeImage
 
   const origListSessions = runtime.listSessions.bind(runtime)
   runtime.listSessions = () => {
@@ -822,22 +1028,37 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
         }
       }
     }
-    const sessionQuerySvc = getService('sessionQuery')
-    if (sessionQuerySvc && typeof sessionQuerySvc.listSessions === 'function') {
-      try {
-        const cold = sessionQuerySvc.listSessions()
-        if (Array.isArray(cold)) {
-          for (const item of cold) {
-            syncLiveSessionObject(item)
-          }
-        }
-      } catch {}
-    }
+    // Real DSH 0.3.0-rc.4: sessionQuery.listSessions() is async. Refresh cold sessions in background; never block listSessions().
+    refreshColdSessions().catch((err) => console.error('[dsh-live-share] refreshColdSessions failed:', err?.message || err))
     return origListSessions()
   }
 
   // Eagerly discover already-open workspace sessions if sessions service is already mounted.
   runtime.listSessions()
+  refreshColdSessions().catch((err) => console.error('[dsh-live-share] initial cold refresh failed:', err?.message || err))
+
+  // P0-4: Guest "+ New Session" must create a real DSH Session (not an in-memory sess_* ghost).
+  const origRuntimeCreateSession = runtime.createSession.bind(runtime)
+  const createNativeDshSession = async (opts = {}) => {
+    const controllerSvc = getService('sessionController')
+    if (controllerSvc && typeof controllerSvc.create === 'function') {
+      const created = await Promise.resolve(controllerSvc.create({
+        cwd: resolvedWsDir,
+        ...(opts.title ? { title: String(opts.title).slice(0, 120) } : {}),
+      }))
+      const newId = created?.sessionId || created?.session?.sessionId || created?.id
+      if (newId) {
+        const existing = runtime.sessions.get(newId)
+        if (existing) return runtime._sessionSummary(existing)
+        const title = opts.title || ('Session ' + String(newId).slice(0, 8))
+        origRuntimeCreateSession({ sessionId: newId, title })
+        mirroredNativeIds.add(newId)
+        return runtime.getSession(newId)
+      }
+    }
+    return origRuntimeCreateSession(opts)
+  }
+  runtime.createSessionWithinDsh = createNativeDshSession
 
   const formatPromptTextWithAttachments = (payload) => {
     const baseText = String(payload.text || '')
@@ -850,6 +1071,58 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
       return `- ${name} (${rel}, ${mime})`
     })
     return baseText ? `${baseText}\n\n[Host Attachments]\n${lines.join('\n')}` : `[Host Attachments]\n${lines.join('\n')}`
+  }
+
+  const IMAGE_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+
+  const buildNativePromptContent = async (fullText, attachments) => {
+    const parts = []
+    if (typeof fullText === 'string' && fullText.length > 0) {
+      parts.push({ type: 'text', text: fullText })
+    }
+    const list = Array.isArray(attachments) ? attachments : []
+    for (const a of list) {
+      try {
+        const id = a?.id || a?.attachmentId
+        const stored = id ? runtime.attachments.get(id) : null
+        const mimeRaw = String(a?.mimeType || a?.mime || stored?.mimeType || '').toLowerCase()
+        const pathHint = String(a?.filePath || a?.absolutePath || stored?.filePath || stored?.absolutePath || '')
+        const isImage = IMAGE_MIME_TYPES.has(mimeRaw) || /\.(?:png|jpe?g|gif|webp)$/i.test(pathHint) || stored?.detectedKind && ['png','jpeg','gif','webp'].includes(stored.detectedKind)
+        if (!isImage) continue
+        // Prefer native DSH attachment storage when available (P0-3: real ImageBlock, not a path).
+        const nativeAtt = getService('attachments')
+        if (nativeAtt && typeof nativeAtt.saveImage === 'function' && pathHint) {
+          const mediaType = IMAGE_MIME_TYPES.has(mimeRaw) ? mimeRaw : (mimeRaw === 'image/jpg' ? 'image/jpeg' : 'image/png')
+          if (IMAGE_MIME_TYPES.has(mediaType)) {
+            const data = await fs.readFile(pathHint)
+            try {
+              const ref = await nativeAtt.saveImage({ data, mediaType, name: a.safeOriginalName || a.name || id || 'image' })
+              if (ref?.attachmentId) {
+                parts.push({ type: 'image', attachment: ref })
+                continue
+              }
+            } catch (admErr) {
+              console.error('[dsh-live-share] native saveImage fallback to encoded image:', admErr?.message || admErr)
+            }
+            parts.push({ type: 'image', mediaType, data: Buffer.from(data).toString('base64'), name: a.safeOriginalName || a.name || id || 'image' })
+          }
+        }
+        const diskPath = pathHint
+        if (typeof diskPath !== 'string' || !diskPath) continue
+        const data = await fs.readFile(diskPath)
+        const mediaType = IMAGE_MIME_TYPES.has(mimeRaw) ? mimeRaw : 'image/png'
+        parts.push({
+          type: 'image',
+          mediaType,
+          data: Buffer.from(data).toString('base64'),
+          name: a.safeOriginalName || a.filename || id || 'image',
+        })
+      } catch (err) {
+        console.error('[dsh-live-share] failed to read guest image attachment:', err?.message || err)
+      }
+    }
+    if (parts.length === 0) parts.push({ type: 'text', text: fullText })
+    return parts
   }
 
   const recordRecentGuestPrompt = (sessionId, { fullText, rawText, clientMsgId }) => {
@@ -881,6 +1154,9 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
 
   const origSubmitPrompt = runtime.submitPrompt.bind(runtime)
   runtime.submitPrompt = async (sessionId, payload) => {
+    if (typeof runtime.hydrateSession === 'function') {
+      await runtime.hydrateSession(sessionId)
+    }
     // R3-P0-1a: Lazy lookup of sessionController & agents on every prompt!
     const controllerSvc = getService('sessionController')
     const agentsSvc = getService('agents')
@@ -902,9 +1178,10 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
       const abortController = new AbortController()
       activeControllers.set(sessionId, { controller: abortController, deviceId: payload.deviceId || null })
       activeRunDevices.set(sessionId, payload.deviceId || null)
+      const promptContent = await buildNativePromptContent(fullText, payload.attachments)
       const request = {
         sessionId,
-        content: [{ type: 'text', text: fullText }],
+        content: promptContent,
         requestId: payload.clientMsgId || crypto.randomUUID(),
         mode: (payload.mode === 'steer' || payload.deliveryMode === 'steer') ? 'steer' : 'queue',
       }
@@ -933,14 +1210,23 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
           activeRunDevices.delete(sessionId)
           const s = runtime.sessions.get(sessionId)
           if (s) s.status = 'idle'
+          const structuredError = {
+            code: err?.code || 'HOST_EXECUTION_ERROR',
+            message: err?.message || String(err),
+            status: err?.status || 500,
+            sessionId,
+            at: new Date().toISOString(),
+          }
+          console.error('[dsh-live-share] structured host execution error:', JSON.stringify(structuredError))
           runtime.appendDurableEvent(sessionId, {
             role: 'assistant',
             kind: 'assistant_error',
             provenance: 'Host',
-            text: `Host execution error: ${err?.message || String(err)}`,
+            text: `Host execution error (${structuredError.code}): ${structuredError.message}`,
+            error: structuredError,
             sessionStatus: 'idle',
           })
-          return { error: err?.message || String(err) }
+          return { error: structuredError.message, errorCode: structuredError.code }
         })
       return { userEvent, execPromise }
     }
@@ -1094,7 +1380,8 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
       if (role === 'system') return
 
       const text = extractTextFromNativeEvent(ev)
-      if (!text && role !== 'tool') return
+      const nativeImages = extractNativeImages(ev)
+      if (!text && nativeImages.length === 0 && role !== 'tool') return
 
       // R3-P0-1b: Avoid duplicating Guest user turn when live Agent echoes user/message back via session/event!
       if (role === 'user' && isDuplicateRecentGuestEcho(sid, text, clientMsgId)) {
@@ -1106,7 +1393,7 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
           ? 'tool_result'
           : (role === 'user' ? 'user_message' : 'assistant_message')
       )
-      runtime.appendDurableEvent(sid, {
+      const eventToAppend = {
         role,
         kind,
         provenance: ev.provenance || 'Host',
@@ -1116,7 +1403,12 @@ export function createCordisWorkspaceRuntime(ctx, workspaceId = 'ws-default', {
         text,
         outcome: ev.outcome,
         sessionStatus: ev.sessionStatus || 'idle',
-      })
+      }
+      if (nativeImages.length > 0) {
+        eventToAppend.images = nativeImages
+        eventToAppend.attachments = imageDescriptorsFor(sid, nativeImages)
+      }
+      runtime.appendDurableEvent(sid, eventToAppend)
     })
     if (typeof offEvent === 'function') disposers.push(offEvent)
 
@@ -1209,17 +1501,22 @@ export class LiveShareHostService extends EventEmitter {
       this.stateDir = path.join(dshHome, 'live-share', sanitizeDirSegment(this.workspaceId))
     }
 
+    this.workspaceRegistry = options.workspaceRegistry || null
+
     const storePath = options.storePath ? path.resolve(options.storePath) : path.join(this.stateDir, 'pairing-store.json')
     this.certPath = options.certPath ? path.resolve(options.certPath) : path.join(this.stateDir, 'tls-cert.json')
     const idempotencyPath = options.idempotencyPath
       ? path.resolve(options.idempotencyPath)
       : path.join(this.stateDir, 'idempotency-ledger.json')
 
-    // P0-3: Reuse persisted TOFU-TLS cert across Host restarts on the same concrete IP.
+    // P0-3 / P0-5: one multi-SAN cert (all local LAN/Tailscale IPs + loopback) so switching
+    // interfaces never rewrites the cert or breaks paired Guests' TOFU fingerprint.
+    const allSans = Array.from(new Set([...(this.extraSans || []), ...collectLocalInterfaceSans()]))
+    this.extraSans = allSans
     this.certPair = options.certPair || loadOrCreatePersistentCert({
       certPath: this.certPath,
       hostIp: this.host,
-      extraSans: this.extraSans,
+      extraSans: allSans,
     })
 
     this.store = new PairingAndRevocationStore({ persistPath: storePath })
@@ -1521,6 +1818,9 @@ export class LiveShareHostService extends EventEmitter {
       releaseTrackedRequest = this._trackActiveRequest(device.deviceId, req, res)
 
       if (method === 'GET' && pathname === '/api/sessions') {
+        if (typeof this.runtime.refreshSessions === 'function') {
+          await this.runtime.refreshSessions()
+        }
         return sendJson(res, 200, {
           workspaceId: this.workspaceId,
           workspaceName: this.workspaceName,
@@ -1531,9 +1831,23 @@ export class LiveShareHostService extends EventEmitter {
       if (method === 'POST' && pathname === '/api/sessions') {
         const body = await readJsonBody(req)
         this._assertDeviceStillAuthorized(token, device.deviceId)
-        const session = this.runtime.createSession({
-          title: body.title ? String(body.title).slice(0, 120) : undefined,
-        })
+        let session
+        if (typeof this.runtime.createSessionWithinDsh === 'function') {
+          try {
+            session = await this.runtime.createSessionWithinDsh({
+              title: body.title ? String(body.title).slice(0, 120) : undefined,
+            })
+          } catch (err) {
+            if (!res.headersSent) {
+              return sendJson(res, 500, { error: 'SESSION_CREATE_FAILED', message: err?.message || String(err) })
+            }
+            return
+          }
+        } else {
+          session = this.runtime.createSession({
+            title: body.title ? String(body.title).slice(0, 120) : undefined,
+          })
+        }
         return sendJson(res, 201, { session })
       }
 
@@ -1541,7 +1855,11 @@ export class LiveShareHostService extends EventEmitter {
       if (method === 'GET' && eventsMatch) {
         const sid = decodeURIComponent(eventsMatch[1])
         const afterSeq = Number(url.searchParams.get('afterSeq') ?? 0)
-        const limit = Number(url.searchParams.get('limit') ?? 200)
+        const rawLimit = Number(url.searchParams.get('limit') ?? 200)
+        const limit = Number.isFinite(rawLimit) ? Math.min(1000, Math.max(1, Math.floor(rawLimit))) : 200
+        if (typeof this.runtime.hydrateSession === 'function') {
+          await this.runtime.hydrateSession(sid)
+        }
         const page = this.runtime.getEventsAfter(sid, afterSeq, limit)
         if (!page) {
           return sendJson(res, 404, { error: 'SESSION_NOT_FOUND', message: `Session not in shared workspace: ${sid}` })
@@ -1886,22 +2204,27 @@ export class LiveShareHostService extends EventEmitter {
       }
     })
 
-    const rawReady = {
-      type: 'ready',
-      protocolVersion: PROTOCOL_VERSION,
-      workspaceId: this.workspaceId,
-      workspaceName: this.workspaceName,
-      deviceId: auth.device.deviceId,
-      deviceName: auth.device.deviceName,
-      sessions: this.runtime.listSessions(),
-      host: {
-        home: process.env.HOME || process.env.USERPROFILE || '/host/home',
-      },
+    const sendReady = async () => {
+      if (typeof this.runtime.refreshSessions === 'function') {
+        try { await this.runtime.refreshSessions() } catch (err) { console.error('[dsh-live-share] refresh before ready failed:', err?.message || err) }
+      }
+      const rawReady = {
+        type: 'ready',
+        protocolVersion: PROTOCOL_VERSION,
+        workspaceId: this.workspaceId,
+        workspaceName: this.workspaceName,
+        deviceId: auth.device.deviceId,
+        deviceName: auth.device.deviceName,
+        sessions: this.runtime.listSessions(),
+        host: {
+          home: process.env.HOME || process.env.USERPROFILE || '/host/home',
+        },
+      }
+      const sanitizedReady = this.attachmentProxy.sanitizeHandshakePayload(rawReady)
+      try { wsConn.sendJson(sanitizedReady, { ephemeral: false }) } catch {}
+      this.emit('guest-connected', { deviceId: auth.device.deviceId, deviceName: auth.device.deviceName })
     }
-    const sanitizedReady = this.attachmentProxy.sanitizeHandshakePayload(rawReady)
-    wsConn.sendJson(sanitizedReady, { ephemeral: false })
-
-    this.emit('guest-connected', { deviceId: auth.device.deviceId, deviceName: auth.device.deviceName })
+    sendReady().catch((err) => console.error('[dsh-live-share] ready send failed:', err?.message || err))
   }
 
   async _handleControlRequest(req, res) {
@@ -1922,6 +2245,14 @@ export class LiveShareHostService extends EventEmitter {
       }
       if (method === 'GET' && pathname === '/control/interfaces') {
         return sendJson(res, 200, { interfaces: listCandidateInterfaces() })
+      }
+      if (method === 'GET' && pathname === '/control/workspaces') {
+        return sendJson(res, 200, { workspaces: this.listKnownWorkspaces(), activePath: this.workspaceDir })
+      }
+      if (method === 'POST' && pathname === '/control/workspace') {
+        const body = await readJsonBody(req)
+        const status = await this.setWorkspace(body)
+        return sendJson(res, 200, status)
       }
       if (method === 'GET' && pathname === '/control/audit') {
         return sendJson(res, 200, { entries: this.getAuditLog() })
@@ -1963,16 +2294,94 @@ export class LiveShareHostService extends EventEmitter {
     }
   }
 
-  createPairing({ ttlMs = 120_000, advertiseHost } = {}) {
+  listKnownWorkspaces() {
+    const out = []
+    try {
+      if (this.workspaceRegistry && typeof this.workspaceRegistry.list === 'function') {
+        for (const w of this.workspaceRegistry.list()) {
+          if (w && typeof w.path === 'string' && w.path) {
+            out.push({ id: w.id || null, path: w.path, title: w.title || path.basename(w.path), active: normalizePathForCompare(w.path) === normalizePathForCompare(this.workspaceDir) })
+          }
+        }
+      }
+    } catch (err) {
+      console.error('[dsh-live-share] workspaceRegistry.list failed:', err?.message || err)
+    }
+    if (!out.some((w) => w.active)) {
+      out.unshift({ id: null, path: this.workspaceDir, title: this.workspaceName, active: true })
+    }
+    return out
+  }
+
+  async setWorkspace(target) {
+    const raw = typeof target === 'object' && target ? (target.path || target.workspacePath || target.workspaceId) : target
+    if (typeof raw !== 'string' || !raw.trim()) {
+      throw Object.assign(new Error('workspace path is required'), { status: 400, code: 'INVALID_WORKSPACE' })
+    }
+    let nextDir = path.resolve(raw.trim())
+    let nextName = path.basename(nextDir)
+    if (this.workspaceRegistry && typeof this.workspaceRegistry.list === 'function') {
+      const found = this.workspaceRegistry.list().find((w) => w && (w.id === raw || normalizePathForCompare(w.path) === normalizePathForCompare(nextDir)))
+      if (found?.path) { nextDir = path.resolve(found.path); nextName = found.title || path.basename(found.path) }
+    }
+    try {
+      const st = await fs.stat(nextDir)
+      if (!st.isDirectory()) throw Object.assign(new Error('workspace path is not a directory'), { status: 400, code: 'INVALID_WORKSPACE' })
+    } catch (err) {
+      if (err.code === 'INVALID_WORKSPACE') throw err
+      if (err.code === 'ENOENT') throw Object.assign(new Error('workspace path does not exist'), { status: 400, code: 'INVALID_WORKSPACE' })
+      throw err
+    }
+    this.workspaceDir = nextDir
+    this.workspaceName = nextName
+    if (this.quarantine) this.quarantine.workspaceDir = nextDir
+    if (this.runtime) {
+      this.runtime.workspaceDir = nextDir
+      this.runtime.workspaceName = nextName
+    }
+    this._reloadRuntimeForWorkspace()
+    this._recordAudit({ action: 'workspace_changed', reason: nextName })
+    return this.getStatus()
+  }
+
+  _reloadRuntimeForWorkspace() {
+    if (!this.runtime) return
+    // Drop in-memory session mirror; re-sync live sessions and cold sessions belongsToWorkspace filtered by new dir.
+    const sessions = this.runtime.sessions
+    if (sessions && typeof sessions.clear === 'function') sessions.clear()
+    if (typeof this.runtime.listSessions === 'function') {
+      try { this.runtime.listSessions() } catch (err) { console.error('[dsh-live-share] reload after workspace switch failed:', err?.message || err) }
+      if (typeof this.runtime.refreshSessions === 'function') {
+        this.runtime.refreshSessions().catch((err) => console.error('[dsh-live-share] reload cold after switch failed:', err?.message || err))
+      }
+    }
+  }
+
+  createPairing({ ttlMs = 120_000, advertiseHost, autoRebind = false } = {}) {
     if (this.killed) {
       throw Object.assign(new Error('Host has been emergency-stopped; restart sharing to re-enable.'), {
         code: 'HOST_STOPPED',
         status: 403,
       })
     }
+    const targetHost = advertiseHost ? String(advertiseHost).trim() : this.host
+    // P0-5: never hand out a pairing address that the current listener cannot serve.
+    // A LAN IP chosen in the UI while the listener is bound to 127.0.0.1 yields an
+    // unreachable pairing string. Fail with a precise code (or rebind when asked).
+    if (targetHost !== this.host) {
+      const localIfaces = listCandidateInterfaces()
+      const isLocalConcrete = localIfaces.some((c) => c.address === targetHost)
+      if (isLocalConcrete) {
+        if (!autoRebind) {
+          throw Object.assign(
+            new Error(`Pairing address ${targetHost} is not the bound listener (${this.host}). Call /control/rebind first or pass autoRebind:true.`),
+            { code: 'PAIRING_HOST_NOT_BOUND', status: 409, boundHost: this.host, requestedHost: targetHost },
+          )
+        }
+      }
+    }
     const ticketRes = this.store.createTicket({ ttlMs, workspaceId: this.workspaceId })
     const ticket = typeof ticketRes === 'string' ? ticketRes : ticketRes.ticket
-    const targetHost = advertiseHost ? String(advertiseHost).trim() : this.host
     const pairingString = createPairingString({
       host: targetHost,
       port: this.port,
@@ -2093,6 +2502,9 @@ export class LiveShareHostService extends EventEmitter {
       protocolVersion: PROTOCOL_VERSION,
       sessionCount: this.runtime.listSessions().length,
       activeSocketCount: this.activeConnections.size,
+      coldHistoryCount: this.runtime.coldDiagnostics ? this.runtime.coldDiagnostics.hydratedEvents : 0,
+      coldDiagnostics: this.runtime.coldDiagnostics || null,
+      crossWorkspaceSessionCount: this.runtime.coldDiagnostics ? this.runtime.coldDiagnostics.crossWorkspaceBlocked : 0,
       devices: this.listConnectedDevices(),
     }
   }

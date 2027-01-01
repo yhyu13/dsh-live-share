@@ -554,6 +554,9 @@ ${SHARED_BASE_CSS}
                 <span id="upload-status" class="upload-status"></span>
               </div>
               <div class="composer-right">
+                <button id="disconnect-btn" type="button" disabled>断开</button>
+                <button id="reconnect-btn" type="button" disabled>重连</button>
+                <button id="unpair-btn" type="button" disabled>解绑</button>
                 <button id="cancel-btn" type="button" disabled>打断 / 停止</button>
                 <button id="send-btn" class="btn-primary" type="button" disabled>发送</button>
               </div>
@@ -602,6 +605,9 @@ ${SHARED_BASE_CSS}
     pickFileBtn: document.getElementById('pick-file-btn'),
     uploadStatus: document.getElementById('upload-status'),
     cancelBtn: document.getElementById('cancel-btn'),
+    disconnectBtn: document.getElementById('disconnect-btn'),
+    reconnectBtn: document.getElementById('reconnect-btn'),
+    unpairBtn: document.getElementById('unpair-btn'),
     sendBtn: document.getElementById('send-btn'),
   };
 
@@ -646,6 +652,10 @@ ${SHARED_BASE_CSS}
     el.pickFileBtn.disabled = !hasSession;
     el.sendBtn.disabled = !hasSession;
     el.cancelBtn.disabled = !hasSession;
+    const paired = Boolean(state.status && state.status.paired);
+    el.disconnectBtn.disabled = !connected;
+    el.reconnectBtn.disabled = !paired || connected;
+    el.unpairBtn.disabled = !paired;
   }
 
   function renderStatus(st) {
@@ -923,14 +933,15 @@ ${SHARED_BASE_CSS}
     if (!text && !state.pendingAttachments.length) return;
     const clientMsgId = makeClientMsgId();
     const attachments = state.pendingAttachments.map((a) => ({ id: a.id }));
-    el.promptInput.value = '';
-    state.pendingAttachments = [];
-    renderPendingAttachments();
     try {
       await apiJson('/local/sessions/' + encodeURIComponent(sid) + '/prompt', {
         method: 'POST',
         body: JSON.stringify({ text, clientMsgId, attachments }),
       });
+      // P1-3: clear input only after the host accepted the prompt, so failures never lose user text.
+      el.promptInput.value = '';
+      state.pendingAttachments = [];
+      renderPendingAttachments();
       el.uploadStatus.textContent = '';
     } catch (err) {
       el.uploadStatus.textContent = '发送失败：' + err.message;
@@ -1041,6 +1052,24 @@ ${SHARED_BASE_CSS}
     } catch (err) {
       el.uploadStatus.textContent = '新建会话失败：' + err.message;
     }
+  });
+
+  el.disconnectBtn.addEventListener('click', async () => {
+    try { await apiJson('/local/disconnect', { method: 'POST', body: '{}' }) } catch (err) { el.uploadStatus.textContent = '断开失败：' + err.message; }
+  });
+  el.reconnectBtn.addEventListener('click', async () => {
+    try { await apiJson('/local/reconnect', { method: 'POST', body: '{}' }) } catch (err) { el.uploadStatus.textContent = '重连失败：' + err.message; }
+  });
+  el.unpairBtn.addEventListener('click', async () => {
+    try {
+      await apiJson('/local/unpair', { method: 'POST', body: '{}' });
+      state.sessions = [];
+      state.activeSessionId = null;
+      state.messagesBySession = {};
+      renderSessions();
+      renderMessages();
+      updateControlsEnabled();
+    } catch (err) { el.uploadStatus.textContent = '解绑失败：' + err.message; }
   });
 
   el.sendBtn.addEventListener('click', sendCurrentPrompt);
@@ -1314,6 +1343,11 @@ select, input[type="text"] {
         <div class="kv-box"><div class="kv-label">上传隔离收件箱</div><div id="kv-inbox" class="kv-val mono">-</div></div>
       </div>
       <div class="row" style="margin-top:12px;">
+        <label for="workspace-select" class="muted" style="font-size:12px;">共享工作区（DSH Workspace）：</label>
+        <select id="workspace-select" aria-label="选择共享工作区"></select>
+        <button id="workspace-apply-btn" type="button">切换到此处工作区</button>
+      </div>
+      <div class="row" style="margin-top:12px;">
         <label for="interface-select" class="muted" style="font-size:12px;">本机候选具体网卡：</label>
         <select id="interface-select" aria-label="本机候选具体网卡"></select>
         <button id="rebind-btn" type="button">切换绑定此网卡</button>
@@ -1322,7 +1356,7 @@ select, input[type="text"] {
     </section>
 
     <section class="card">
-      <h2>256-bit 一次性配对串与离线二维码（有效期 120s · 兑换即废）</h2>
+      <h2>256-bit 一次性配对串（有效期 120s · 兑换即废）</h2>
       <div class="row">
         <button id="create-pair-btn" class="btn-primary" type="button">生成一次性配对串</button>
         <button id="copy-pair-btn" type="button" disabled>一键复制配对串</button>
@@ -1330,9 +1364,9 @@ select, input[type="text"] {
       </div>
       <div class="pairing-layout">
         <div id="pairing-output" class="pairing-box mono">尚未生成配对串</div>
-        <div id="pairing-qr-card" class="pairing-qr-card" hidden>
-          <div id="pairing-qr-slot"></div>
-          <div class="pairing-qr-caption">离线配对矩阵码</div>
+        <div id="pairing-fingerprint-card" class="pairing-qr-card" hidden>
+          <div class="pairing-qr-caption">在 Guest 端核对证书指纹（SHA-256）</div>
+          <div id="pairing-fingerprint-value" class="mono" style="font-size:11px;overflow-wrap:anywhere;"></div>
         </div>
       </div>
     </section>
@@ -1375,6 +1409,8 @@ select, input[type="text"] {
     kvEndpoint: document.getElementById('kv-endpoint'),
     kvFingerprint: document.getElementById('kv-fingerprint'),
     kvInbox: document.getElementById('kv-inbox'),
+    workspaceSelect: document.getElementById('workspace-select'),
+    workspaceApplyBtn: document.getElementById('workspace-apply-btn'),
     ifaceSelect: document.getElementById('interface-select'),
     rebindBtn: document.getElementById('rebind-btn'),
     advHostInput: document.getElementById('advertise-host-input'),
@@ -1382,8 +1418,8 @@ select, input[type="text"] {
     copyPairBtn: document.getElementById('copy-pair-btn'),
     pairMeta: document.getElementById('pair-meta'),
     pairOut: document.getElementById('pairing-output'),
-    pairQrCard: document.getElementById('pairing-qr-card'),
-    pairQrSlot: document.getElementById('pairing-qr-slot'),
+    pairFingerprintCard: document.getElementById('pairing-fingerprint-card'),
+    pairFingerprintValue: document.getElementById('pairing-fingerprint-value'),
     deviceList: document.getElementById('device-list'),
     restartShareBtn: document.getElementById('restart-share-btn'),
     emergencyStopBtn: document.getElementById('emergency-stop-btn'),
@@ -1400,71 +1436,6 @@ select, input[type="text"] {
       pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
   }
 
-  function renderOfflinePairingMatrixSvg(text) {
-    const size = 21;
-    const cell = 4;
-    const margin = 8;
-    const dim = size * cell + margin * 2;
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('id', 'pairing-qr-svg');
-    svg.setAttribute('width', String(dim));
-    svg.setAttribute('height', String(dim));
-    svg.setAttribute('viewBox', '0 0 ' + dim + ' ' + dim);
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '一次性配对离线矩阵码');
-    const bg = document.createElementNS(ns, 'rect');
-    bg.setAttribute('width', String(dim));
-    bg.setAttribute('height', String(dim));
-    bg.setAttribute('fill', '#FFFFFF');
-    svg.appendChild(bg);
-
-    const drawFinder = (ox, oy) => {
-      for (let r = 0; r < 7; r++) {
-        for (let c = 0; c < 7; c++) {
-          const border = r === 0 || r === 6 || c === 0 || c === 6;
-          const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          if (border || center) {
-            const rect = document.createElementNS(ns, 'rect');
-            rect.setAttribute('x', String(margin + (ox + c) * cell));
-            rect.setAttribute('y', String(margin + (oy + r) * cell));
-            rect.setAttribute('width', String(cell));
-            rect.setAttribute('height', String(cell));
-            rect.setAttribute('fill', '#1F1D1A');
-            svg.appendChild(rect);
-          }
-        }
-      }
-    };
-    drawFinder(0, 0);
-    drawFinder(size - 7, 0);
-    drawFinder(0, size - 7);
-
-    let hash = 2166136261;
-    for (let i = 0; i < text.length; i++) {
-      hash ^= text.charCodeAt(i);
-      hash = Math.imul(hash, 16777619) >>> 0;
-    }
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
-        if (inFinder) continue;
-        const ch = text.charCodeAt((r * size + c) % Math.max(1, text.length)) || 0;
-        hash = (Math.imul(hash ^ ch ^ (r * 31 + c * 17), 16777619)) >>> 0;
-        if ((hash & 1) === 1) {
-          const rect = document.createElementNS(ns, 'rect');
-          rect.setAttribute('x', String(margin + c * cell));
-          rect.setAttribute('y', String(margin + r * cell));
-          rect.setAttribute('width', String(cell));
-          rect.setAttribute('height', String(cell));
-          rect.setAttribute('fill', '#1F1D1A');
-          svg.appendChild(rect);
-        }
-      }
-    }
-    return svg;
-  }
-
   async function api(path, options = {}) {
     const res = await fetch(BASE + path, {
       cache: 'no-store',
@@ -1477,10 +1448,11 @@ select, input[type="text"] {
   }
 
   async function refresh() {
-    const [st, ifaces, audit] = await Promise.all([
+    const [st, ifaces, audit, wss] = await Promise.all([
       api('/control/status'),
       api('/control/interfaces'),
       api('/control/audit'),
+      api('/control/workspaces').catch(() => ({ workspaces: [] })),
     ]);
 
     if (st.killed) {
@@ -1508,6 +1480,19 @@ select, input[type="text"] {
     el.kvEndpoint.textContent = st.host + ':' + st.port;
     el.kvFingerprint.textContent = st.fingerprintSha256 || '-';
     el.kvInbox.textContent = st.inboxSubdir || '.dsh-live-inbox';
+
+    if (el.workspaceSelect) {
+      const currentWs = el.workspaceSelect.value;
+      el.workspaceSelect.textContent = '';
+      const list = Array.isArray(wss.workspaces) ? wss.workspaces : [];
+      for (const w of list) {
+        const opt = document.createElement('option');
+        opt.value = w.path;
+        opt.textContent = (w.title || w.path) + ' — ' + w.path;
+        if (w.path === (currentWs || st.workspaceDir || (list.find(x => x.active) || {}).path)) opt.selected = true;
+        el.workspaceSelect.appendChild(opt);
+      }
+    }
 
     const selected = el.ifaceSelect.value;
     el.ifaceSelect.textContent = '';
@@ -1587,14 +1572,29 @@ select, input[type="text"] {
       el.copyPairBtn.disabled = !latestPairing;
       el.pairMeta.textContent = '有效期 120s · 一次性兑换 · 目标 ' + (data.host || '') + ':' + (data.port || '');
       if (latestPairing) {
-        el.pairQrSlot.textContent = '';
-        el.pairQrSlot.appendChild(renderOfflinePairingMatrixSvg(latestPairing));
-        el.pairQrCard.hidden = false;
+        el.pairFingerprintValue.textContent = data.fingerprintSha256 || '';
+        el.pairFingerprintCard.hidden = false;
       }
     } catch (err) {
       el.pairMeta.textContent = '生成失败：' + err.message;
     }
   });
+
+  if (el.workspaceApplyBtn) {
+    el.workspaceApplyBtn.addEventListener('click', async () => {
+      const targetPath = el.workspaceSelect && el.workspaceSelect.value;
+      if (!targetPath) return;
+      el.workspaceApplyBtn.disabled = true;
+      try {
+        await api('/control/workspace', { method: 'POST', body: JSON.stringify({ path: targetPath }) });
+        await refresh();
+      } catch (err) {
+        alert('切换工作区失败：' + err.message);
+      } finally {
+        el.workspaceApplyBtn.disabled = false;
+      }
+    });
+  }
 
   el.rebindBtn.addEventListener('click', async () => {
     const targetHost = el.ifaceSelect.value;

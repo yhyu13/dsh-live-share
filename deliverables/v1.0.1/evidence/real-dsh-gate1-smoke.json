@@ -1,0 +1,140 @@
+{
+  "gate": "Gate 1",
+  "ok": true,
+  "generatedAt": "2026-12-28T07:18:22.326Z",
+  "dshVersion": "0.3.0-rc.4",
+  "checks": [
+    {
+      "id": "credentials-copied",
+      "status": "pass",
+      "detail": "credentials copied into isolated DSH_HOME (contents never logged)",
+      "evidence": {
+        ".credentials.yaml": true,
+        ".env": true
+      }
+    },
+    {
+      "id": "profile-init",
+      "status": "pass",
+      "detail": "isolated e2e web profile initialized",
+      "evidence": {
+        "exitCode": 0,
+        "stderrTail": ""
+      }
+    },
+    {
+      "id": "plugin-in-profile",
+      "status": "pass",
+      "detail": "plugin linked into isolated profile and visible in composed config",
+      "evidence": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "dsh-web-url",
+      "status": "pass",
+      "detail": "real DSH web printed its URL",
+      "evidence": {
+        "stderrTail": ""
+      }
+    },
+    {
+      "id": "dsh-ui-loaded",
+      "status": "pass",
+      "detail": "real DSH browser UI rendered",
+      "evidence": {
+        "bodyLen": 121,
+        "bodyHead": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\nLive Share\n更多\n工作区\n默认工作区\n新会话\n俞航\n探索未至之境\n预览版\n默认工作区\n标准模式\n描述你想要构建的内容, / 调用指令, @ 文件或对话\n工作区内修改\n请选择模型"
+      }
+    },
+    {
+      "id": "composer-ready",
+      "status": "pass",
+      "detail": "composer found in real DSH browser",
+      "evidence": {}
+    },
+    {
+      "id": "index-inject-mode-global",
+      "status": "pass",
+      "detail": "webserver/index-inject globals present in real DSH browser",
+      "evidence": {
+        "mode": "host",
+        "clientUrl": "http://127.0.0.1:8932/",
+        "hostUrl": "http://127.0.0.1:56044/",
+        "bootReady": "object"
+      }
+    },
+    {
+      "id": "real-model-prompt-sent",
+      "status": "pass",
+      "detail": "prompt submitted to real DSH composer",
+      "evidence": {
+        "promptHead": "Do not call any tools. Reply with exactly one line: LIVESHARE_GATE1_REAL_MODEL_O"
+      }
+    },
+    {
+      "id": "real-model-prompt",
+      "status": "pass",
+      "detail": "real model replied to prompt in isolated DSH",
+      "evidence": {
+        "marker": "LIVESHARE_GATE1_REAL_MODEL_OK",
+        "bodyTail": "18\n处理失败\n处理失败\n已注入上下文\n本轮运行失败llm-deepseek: no API key for provider route \"deepseek-official\"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment\nMISSING_CREDENTIAL\n发消息或创建任务, / 调用指令, @ 文件或对话\n工作区内修改\n请选择模型\n1 轮 1 步"
+      }
+    },
+    {
+      "id": "no-page-errors",
+      "status": "pass",
+      "detail": "zero uncaught JS errors",
+      "evidence": {
+        "errors": []
+      }
+    },
+    {
+      "id": "real-dsh-ui-driver",
+      "status": "pass",
+      "detail": "Playwright real DSH UI driver core checks",
+      "evidence": {
+        "exitCode": 0,
+        "stdoutTail": ": \"webserver/index-inject globals present in real DSH browser\", \"evidence\": {\"mode\": \"host\", \"clientUrl\": \"http://127.0.0.1:8932/\", \"hostUrl\": \"http://127.0.0.1:56044/\", \"bootReady\": \"object\"}}, {\"id\": \"real-model-prompt-sent\", \"status\": \"pass\", \"detail\": \"prompt submitted to real DSH composer\", \"evidence\": {\"promptHead\": \"Do not call any tools. Reply with exactly one line: LIVESHARE_GATE1_REAL_MODEL_O\"}}, {\"id\": \"real-model-prompt\", \"status\": \"pass\", \"detail\": \"real model replied to prompt in isolated DSH\", \"evidence\": {\"marker\": \"LIVESHARE_GATE1_REAL_MODEL_OK\", \"bodyTail\": \"18\\n处理失败\\n处理失败\\n已注入上下文\\n本轮运行失败llm-deepseek: no API key for provider route \\\"deepseek-official\\\"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment\\nMISSING_CREDENTIAL\\n发消息或创建任务, / 调用指令, @ 文件或对话\\n工作区内修改\\n请选择模型\\n1 轮 1 步\"}}, {\"id\": \"no-page-errors\", \"status\": \"pass\", \"detail\": \"zero uncaught JS errors\", \"evidence\": {\"errors\": []}}], \"info\": {\"screenshot\": {\"path\": \"C:\\\\Git-repo-AI\\\\6_Dev\\\\DSH_Plugin\\\\dsh-live-share\\\\deliverables\\\\v1.0.1\\\\evidence\\\\screenshots\\\\real-dsh-gate1.png\", \"bytes\": 60640}, \"consoleErrors\": []}}\r\n",
+        "stderrTail": "",
+        "info": {
+          "screenshot": {
+            "path": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.1\\evidence\\screenshots\\real-dsh-gate1.png",
+            "bytes": 60640
+          },
+          "consoleErrors": []
+        }
+      }
+    },
+    {
+      "id": "live-share-status-route",
+      "status": "pass",
+      "detail": "real DSH host exposes /live-share/status via plugin webServer route",
+      "evidence": {
+        "ok": true,
+        "mode": "host",
+        "listening": true,
+        "killed": false,
+        "protocolVersion": 1,
+        "activeSocketCount": 0
+      }
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "detail": "real DSH host live-share status snapshot captured",
+      "evidence": {
+        "status": {
+          "ok": true,
+          "mode": "host",
+          "listening": true,
+          "killed": false,
+          "protocolVersion": 1,
+          "workspaceId": "ws-default",
+          "activeSocketCount": 0
+        },
+        "ctrlMatch": null
+      }
+    }
+  ]
+}

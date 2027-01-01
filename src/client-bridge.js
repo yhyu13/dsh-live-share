@@ -153,6 +153,13 @@ function hostIsLoopback(req) {
   return hostname === '127.0.0.1' || hostname === 'localhost' || hostname === '::1'
 }
 
+function isLocalRequestAuthorized(req, token) {
+  const headerToken = String(req.headers['x-dshls-local-token'] || '').trim()
+  const a = Buffer.from(headerToken, 'utf8')
+  const b = Buffer.from(String(token || ''), 'utf8')
+  return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
 function originAllowedForLoopback(req) {
   const origin = req.headers.origin
   if (!origin) return true
@@ -218,6 +225,7 @@ export class LiveShareClientBridge extends EventEmitter {
     this.requestedPort = options.listenPort ?? 0
     this.port = this.requestedPort
     this.statePath = options.statePath || null
+    this.localAuthToken = options.localAuthToken ? String(options.localAuthToken) : null
     this.protocolVersion = options.protocolVersion ?? PROTOCOL_VERSION
     this.reconnectBaseMs = options.reconnectBaseMs ?? 200
     this.reconnectMaxMs = options.reconnectMaxMs ?? 30_000
@@ -559,6 +567,23 @@ export class LiveShareClientBridge extends EventEmitter {
     return this.connectWebSocket()
   }
 
+  /** P1-3: Forget saved pairing credentials and return to the unpaired state. */
+  async unpair() {
+    this.disconnect()
+    this.credentials = null
+    this.revoked = false
+    this.userDisconnected = false
+    this.sessions.clear()
+    this.sessionCursors.clear()
+    this._broadcastSse('status', this.getStatus())
+    if (this.statePath) {
+      try { await fs.unlink(this.statePath) } catch (err) {
+        if (err?.code !== 'ENOENT') throw err
+      }
+    }
+    return { ok: true, paired: false, connected: false }
+  }
+
   /**
    * Single-flight guarded WebSocket connection over pinned TOFU-TLS with generation cancellation,
    * handshake/ready timeouts, and exception-safe follow-first + lastDurableSeq backfill (B03/B06).
@@ -877,7 +902,14 @@ export class LiveShareClientBridge extends EventEmitter {
         const pageEvents = Array.isArray(res.json.events) ? res.json.events : []
         tailEvents.push(...pageEvents)
         if (!res.json.hasMore || pageEvents.length === 0) break
-        afterSeqOffset = pageEvents[pageEvents.length - 1].seq
+        const nextOffset = pageEvents[pageEvents.length - 1].seq
+        // P1-3: Detect a stuck pagination loop where the server repeats the same cursor.
+        if (nextOffset <= afterSeqOffset) {
+          const err = new Error(`Backfill cursor did not advance at page ${pages} for session ${sessionId}`)
+          err.code = 'BACKFILL_CURSOR_STALLED'
+          throw err
+        }
+        afterSeqOffset = nextOffset
       }
 
       // Copy buffered follow events without discarding them until reconciliation succeeds!
@@ -1074,6 +1106,9 @@ export class LiveShareClientBridge extends EventEmitter {
     if (!remoteAddressIsLoopback(req) || !hostIsLoopback(req) || !originAllowedForLoopback(req)) {
       return sendJson(res, 403, { error: 'LOOPBACK_ONLY', message: 'Guest bridge accepts 127.0.0.1 loopback only.' })
     }
+    if (this.localAuthToken && !isLocalRequestAuthorized(req, this.localAuthToken)) {
+      return sendJson(res, 401, { error: 'LOCAL_AUTH_REQUIRED', message: 'Missing or invalid local bridge auth token.' })
+    }
     try {
       const url = new URL(req.url || '/', `http://127.0.0.1:${this.port || 8932}`)
       const method = (req.method || 'GET').toUpperCase()
@@ -1121,6 +1156,11 @@ export class LiveShareClientBridge extends EventEmitter {
       if (method === 'POST' && pathname === '/local/reconnect') {
         await this.reconnect()
         return sendJson(res, 200, this.getStatus())
+      }
+
+      if (method === 'POST' && pathname === '/local/unpair') {
+        await this.unpair()
+        return sendJson(res, 200, { ok: true, paired: false, connected: false })
       }
 
       if (method === 'GET' && pathname === '/local/sessions') {
