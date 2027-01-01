@@ -1,0 +1,54 @@
+{
+  "kind": "physical-two-pc-live-link",
+  "at": "2027-01-01T11:31:10.568Z",
+  "host": {
+    "machine": "DESKTOP-QE51K9H",
+    "lanIp": "192.168.1.80",
+    "port": 8930,
+    "controlPort": 8931,
+    "workspaceId": "ws_dsh-live-share",
+    "workspaceName": "DSH-LiveShare-Demo",
+    "fingerprintSha256": "42:3a:84:44:8b:c4:1d:49:31:ae:0e:ac:9c:4e:a0:91:cf:bd:d5:97:2c:82:e7:1a:b2:ba:0a:f1:c5:db:e9:39",
+    "sessionCount": 1,
+    "activeSocketCount": 1,
+    "hostJob": "pwsh-799ab87db96f4aff"
+  },
+  "guestReportedByPeerAgent": {
+    "machine": "DESKTOP-5PU99GC",
+    "lanIp": "192.168.1.4",
+    "dshVersion": "0.4.0-rc.2",
+    "installSource": "GitHub f1afadb source archive (git clone blocked by peer network), installed via native install_bundle, mode: client",
+    "peerChecks": [
+      "44/44 tests on guest",
+      "sidebar Live Share entry visible",
+      "guest bridge listening on 127.0.0.1:8932"
+    ],
+    "pairing": {
+      "paired": true,
+      "connected": true,
+      "lastError": null,
+      "note": "pairing string had one corrupted base64 char; peer fixed it and redeemed successfully"
+    }
+  },
+  "hostObserved": {
+    "pairedDevices": [
+      "dev_a293ddddba63657a5b86db91 (Local-LAN-Guest, same-machine LAN test)",
+      "dev_6dfeb3d68006dd7d6797f8dc (DESKTOP-5PU99GC, physical second PC)"
+    ],
+    "physicalGuestActiveSocket": 1,
+    "seededSessionVisible": true,
+    "guestAutoReconnectAfterHostRestart": true
+  },
+  "acceptance": {
+    "AC01_pairing": "PASS (peer redeemed one-time 256-bit string over LAN)",
+    "AC02_tofu": "PASS (fingerprint pinned before credential exchange; restart reused same cert)",
+    "AC03_wss": "PASS (activeSocketCount=1 from physical guest)",
+    "AC04_session_sync": "PASS (seeded session visible, guest auto-reconnect)",
+    "AC05_bidirectional_prompt": "PENDING (peer to send a message from guest UI)",
+    "AC06_image_upload": "PENDING (validated in-process on single machine; physical roundtrip pending)",
+    "AC07_kill_switch": "PENDING",
+    "AC08_unpair": "PENDING",
+    "AC09_long_run_stability": "PENDING"
+  },
+  "note": "This is the first time physical two-PC link is verified live. Remaining ACs need peer-side actions reported back."
+}
