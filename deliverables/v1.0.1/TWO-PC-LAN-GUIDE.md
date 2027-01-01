@@ -32,6 +32,17 @@ Invoke-WebRequest -Uri http://127.0.0.1:8931/control/pairing -Method Post -Conte
 3. 或安装为 DSH 插件（`mode: client`），从侧栏 Live Share 打开。
 4. 浏览器打开 `http://127.0.0.1:8932/`，粘贴配对串。
 
+## 另一台电脑怎么拿到插件（走 repo / plugin sync）
+
+1. 同步用的 home repo：`https://github.com/yhyu13/YuHang-DSH-Plugin-Repo.git`
+2. 拉取并初始化子模块（含 `dsh-live-share`）：
+   `git clone --recurse-submodules https://github.com/yhyu13/YuHang-DSH-Plugin-Repo.git`
+3. 拉完后确认 `dsh-live-share/src/host-service.js` 存在；提交为 `f1afadb`（v1.0.1）。
+4. 若用 `dsh-plugin-dsh-sync`，它同步的是 profile 目录的 `plugins/**`；把此仓库里的 `dsh-live-share` 放/链到 `<profile>/plugins/dsh-live-share`，重启 DSH，等一轮同步。
+5. 装好后另一台也能从 GitHub 直接 `git clone https://github.com/yhyu13/dsh-live-share.git`。
+
+实测：从 GitHub 全新 `--recurse-submodules --depth 1` clone 验证，`dsh-live-share` 检出 `f1afadb`，`src/host-service.js` 存在。
+
 ## 若仍连不上，按顺序排查
 
 1. 两台机器是否在同一子网：`192.168.1.80` vs `192.168.1.4`（都在 /24）。

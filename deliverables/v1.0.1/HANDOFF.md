@@ -47,3 +47,5 @@
 - 新增回归：`test/v1.0.1-adapter-p0.test.mjs`
 - 双进程 orchestrator：`test/orchestrator-two-cli.mjs` + `test/host-ui-prepare.py`
 - 真机脚本：`test/real-dsh-gate1-smoke.mjs`、`test/real-dsh-gate1-ui.py`
+- 发布：`https://github.com/yhyu13/dsh-live-share`（PR #1 → main `f1afadb`）；home repo 子模块 PR #20 已合入 `YuHang-DSH-Plugin-Repo`
+- 两机同步记录：`deliverables/v1.0.1/evidence/two-pc-lan-probe.json` 与 `TWO-PC-LAN-GUIDE.md`

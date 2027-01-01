@@ -1,0 +1,34 @@
+{
+  "kind": "plugin-repo-sync-verified",
+  "at": "2027-01-01T05:44:59.742Z",
+  "remoteRepo": "https://github.com/yhyu13/dsh-live-share",
+  "homeRepo": "https://github.com/yhyu13/YuHang-DSH-Plugin-Repo",
+  "mainCommit": "f1afadb",
+  "homeRepoPr": 20,
+  "freshRecursiveClone": {
+    "submoduleCheckedOut": "f1afadb",
+    "hostServiceExists": true
+  },
+  "priorState": {
+    "desktopProfileHadDshLiveShare": false,
+    "desktopProfileHadDshShare": "0.7.1",
+    "homeRepoBefore": [
+      "dsh-auto-restart",
+      "dsh-composer-ai",
+      "dsh-human-deep-thinking",
+      "dsh-path-links",
+      "dsh-session-minimap"
+    ]
+  },
+  "l3": {
+    "panelId": "dsh-live-share-v1.0.1-publish-r2",
+    "verdict": "PASSED",
+    "executionMode": "heuristic-fallback",
+    "isRealLlm": false
+  },
+  "l4": {
+    "proposalId": "dsh-live-share-v1.0.1-publish",
+    "status": "APPROVED",
+    "votes": "3 APPROVE / 0 REJECT"
+  }
+}
