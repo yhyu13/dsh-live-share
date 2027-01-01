@@ -1,0 +1,41 @@
+{
+  "mode": "negative",
+  "generatedAt": "2027-01-01T02:43:09.594Z",
+  "expectedExitCode": 1,
+  "summary": {
+    "passed": 0,
+    "failed": 2,
+    "skipped": 0,
+    "total": 2
+  },
+  "checks": [
+    {
+      "id": "NEG_DOC_BROKEN_LINK",
+      "status": "fail",
+      "detail": "deliberate broken doc caught: missing required token: FR-01; missing required token: AC-01; broken relative links: ./DOES_NOT_EXIST.md",
+      "evidence": {
+        "issues": [
+          "missing required token: FR-01",
+          "missing required token: AC-01",
+          "broken relative links: ./DOES_NOT_EXIST.md"
+        ]
+      }
+    },
+    {
+      "id": "NEG_UNIT_INTENTIONAL_FAIL",
+      "status": "fail",
+      "detail": "deliberate failing test exited non-zero (1)",
+      "evidence": {
+        "exitCode": 1,
+        "summary": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 69.3074
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "$comment": "dsh-live-share 规范名词词库。所有 entity/*.md 与本词库严格 1:1 对齐，防止同义词分裂与概念漂移。",
+  "terms": [
+    {
+      "canonical": "host-authoritative-sequencer",
+      "display": "宿主单一权威定序器 (Host-Authoritative Sequencer)",
+      "aliases": [
+        "单写者定序",
+        "Single-Writer Sequencer",
+        "Host Single Source of Truth",
+        "单源权威写者"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "append-only-event-sourced-session",
+      "display": "追加写事件溯源会话 (Append-Only Event-Sourced Session)",
+      "aliases": [
+        "dsh-session 事件日志",
+        "Append-Only Session Log",
+        "会话表面投影",
+        "Session Surface Projection"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "idempotent-cursor-gap-replay",
+      "display": "幂等键与单调游标缺口回放 (Idempotent Key & Monotonic Cursor Gap Replay)",
+      "aliases": [
+        "clientMsgId 幂等",
+        "last-seq 增量补齐",
+        "Tail-Page Gap Repair",
+        "断点续传事件流"
+      ],
+      "category": "pattern"
+    },
+    {
+      "canonical": "stream-backpressure-and-slow-consumer",
+      "display": "流式背压与慢消费者拖垮 (Stream Backpressure & Slow Consumer Hazard)",
+      "aliases": [
+        "背压失控",
+        "Slow Consumer",
+        "WebSocket Outbox Overflow",
+        "慢客户端积压"
+      ],
+      "category": "problem"
+    },
+    {
+      "canonical": "concrete-interface-and-secure-context",
+      "display": "具体网卡绑定与浏览器安全上下文断裂 (Concrete Interface Binding & Browser Secure Context Split)",
+      "aliases": [
+        "LAN Secure Context 缺失",
+        "Non-Wildcard Bind",
+        "HTTP LAN 降级",
+        "Concrete Interface Binding"
+      ],
+      "category": "problem"
+    },
+    {
+      "canonical": "ephemeral-pairing-and-revocation",
+      "display": "短生命周期配对与即时吊销 (Ephemeral Pairing & Immediate Revocation)",
+      "aliases": [
+        "一次性配对码",
+        "SPAKE2 局域网配对",
+        "TOFU 信任锚",
+        "Kill-Switch 急停吊销"
+      ],
+      "category": "pattern"
+    },
+    {
+      "canonical": "zero-plugin-guest-isolation",
+      "display": "访客零插件薄客户端隔离 (Zero-Plugin Guest Isolation)",
+      "aliases": [
+        "薄对话框客户端",
+        "Guest Thin Client",
+        "零本地插件边界",
+        "Browser Dialog Surface"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "confused-deputy-agent-escalation",
+      "display": "困惑代理人式智能体越权 (Confused Deputy Agent Escalation)",
+      "aliases": [
+        "Confused Deputy",
+        "自然语言间接提权",
+        "Host 工具越权执行",
+        "LLM 代理混淆"
+      ],
+      "category": "problem"
+    },
+    {
+      "canonical": "provenance-taint-and-capability-gate",
+      "display": "来源污点标记与能力闸门 (Provenance Tainting & Capability Gate)",
+      "aliases": [
+        "Provenance 溯源标签",
+        "Capability-Based Security",
+        "CaMeL 权限分离",
+        "Dual-LLM 数据流隔离"
+      ],
+      "category": "pattern"
+    },
+    {
+      "canonical": "action-bound-hitl-approval",
+      "display": "参数绑定式人工审批 (Action-Bound Human-in-the-Loop Approval)",
+      "aliases": [
+        "HITL 动作绑定",
+        "审批疲劳防御",
+        "Approval Fatigue Mitigation",
+        "Tool Payload Binding"
+      ],
+      "category": "pattern"
+    },
+    {
+      "canonical": "cross-session-attachment-blast-radius",
+      "display": "跨会话附件存储爆破半径 (Cross-Session Attachment Blast Radius)",
+      "aliases": [
+        "session/attachment 全库越权",
+        "历史会话凭据外泄",
+        "Historical Secret Leakage",
+        "Cross-Session Read Amplification"
+      ],
+      "category": "problem"
+    },
+    {
+      "canonical": "quarantine-upload-inbox",
+      "display": "物理隔离上传收件箱 (Quarantine Upload Inbox)",
+      "aliases": [
+        "隔离收件箱",
+        ".dsh-live-inbox",
+        "多模态文件消毒区",
+        "Upload Quarantine Boundary"
+      ],
+      "category": "architecture"
+    }
+  ]
+}

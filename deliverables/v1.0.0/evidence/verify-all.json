@@ -1,0 +1,406 @@
+{
+  "mode": "normal",
+  "generatedAt": "2026-12-25T17:35:17.601Z",
+  "repoRoot": "C:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share",
+  "summary": {
+    "passed": 18,
+    "failed": 0,
+    "skipped": 2,
+    "total": 20
+  },
+  "checks": [
+    {
+      "id": "V01_GIT_NS",
+      "status": "pass",
+      "detail": "feature branch isolated and main untouched at d0cc491",
+      "evidence": {
+        "branch": "feat/spec-001-live-share-v1",
+        "head": "39467d652e7783896c2378af836930f790464e4b",
+        "main": "d0cc4919701fa71a456db0902dc9760e9ed85799"
+      }
+    },
+    {
+      "id": "V02_ENV_PROBE",
+      "status": "pass",
+      "detail": "Node >= 22, concrete NIC classifier, and Python verified",
+      "evidence": {
+        "node": "v22.16.0",
+        "python": "Python 3.13.12",
+        "interfaceCount": 9,
+        "interfaces": [
+          {
+            "name": "以太网",
+            "address": "192.168.1.80",
+            "kind": "lan"
+          },
+          {
+            "name": "vEthernet (Default Switch)",
+            "address": "172.22.160.1",
+            "kind": "lan"
+          },
+          {
+            "name": "vEthernet (WSL)",
+            "address": "172.30.240.1",
+            "kind": "lan"
+          },
+          {
+            "name": "Tailscale",
+            "address": "169.254.83.107",
+            "kind": "other"
+          },
+          {
+            "name": "Tailscale",
+            "address": "fe80::d8ff:5060:f230:9168",
+            "kind": "other"
+          },
+          {
+            "name": "vEthernet (Default Switch)",
+            "address": "fe80::b83b:bd09:3c4:244",
+            "kind": "other"
+          },
+          {
+            "name": "vEthernet (WSL)",
+            "address": "fe80::72f6:c4ba:c3fc:b60e",
+            "kind": "other"
+          },
+          {
+            "name": "Loopback Pseudo-Interface 1",
+            "address": "127.0.0.1",
+            "kind": "loopback"
+          },
+          {
+            "name": "Loopback Pseudo-Interface 1",
+            "address": "::1",
+            "kind": "loopback"
+          }
+        ]
+      }
+    },
+    {
+      "id": "V03_PROMPT_PRO",
+      "status": "pass",
+      "detail": "prompt-pro-brief.md and critical-prompt.md valid UTF-8/LF with resolved links",
+      "evidence": {
+        "files": [
+          {
+            "file": "specs/001-dsh-live-share-v1/prompt-pro-brief.md",
+            "bytes": 13172,
+            "lines": 93,
+            "hasBom": false,
+            "hasCrlf": false
+          },
+          {
+            "file": "specs/001-dsh-live-share-v1/critical-prompt.md",
+            "bytes": 9584,
+            "lines": 82,
+            "hasBom": false,
+            "hasCrlf": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "V04_SPECKIT_SDD",
+      "status": "pass",
+      "detail": "Root governance docs and SpecKit SDD (spec/plan/tasks) valid with 0 broken links",
+      "evidence": {
+        "files": [
+          {
+            "file": "README.md",
+            "bytes": 5801,
+            "lines": 58,
+            "hasBom": false,
+            "hasCrlf": false
+          },
+          {
+            "file": "PRD.md",
+            "bytes": 21012,
+            "lines": 179,
+            "hasBom": false,
+            "hasCrlf": false
+          },
+          {
+            "file": "VISION.md",
+            "bytes": 27048,
+            "lines": 238,
+            "hasBom": false,
+            "hasCrlf": false
+          },
+          {
+            "file": "USER_DECISIONS.md",
+            "bytes": 45465,
+            "lines": 421,
+            "hasBom": false,
+            "hasCrlf": false
+          },
+          {
+            "file": "specs/001-dsh-live-share-v1/spec.md",
+            "bytes": 44176,
+            "lines": 266,
+            "hasBom": false,
+            "hasCrlf": false
+          },
+          {
+            "file": "specs/001-dsh-live-share-v1/plan.md",
+            "bytes": 20160,
+            "lines": 205,
+            "hasBom": false,
+            "hasCrlf": false
+          },
+          {
+            "file": "specs/001-dsh-live-share-v1/tasks.md",
+            "bytes": 21634,
+            "lines": 119,
+            "hasBom": false,
+            "hasCrlf": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "V05_UNIT_PROTO",
+      "status": "pass",
+      "detail": "Protocol unit tests: 10/10 tests passed in 523.3934ms",
+      "evidence": {
+        "command": "node --test test/protocol.test.mjs",
+        "exitCode": 0,
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 523.3934
+      }
+    },
+    {
+      "id": "V06_UNIT_SEC",
+      "status": "pass",
+      "detail": "Security/TOFU-TLS/KillSwitch unit tests: 7/7 tests passed in 132.5298ms",
+      "evidence": {
+        "command": "node --test test/security.test.mjs",
+        "exitCode": 0,
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 132.5298
+      }
+    },
+    {
+      "id": "V07_UNIT_UPLOAD",
+      "status": "pass",
+      "detail": "Upload Quarantine unit tests: 4/4 tests passed in 70.7234ms",
+      "evidence": {
+        "command": "node --test test/upload-quarantine.test.mjs",
+        "exitCode": 0,
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 70.7234
+      }
+    },
+    {
+      "id": "V08_UNIT_PROXY",
+      "status": "pass",
+      "detail": "Workspace Attachment Proxy unit tests: 4/4 tests passed in 128.2209ms",
+      "evidence": {
+        "command": "node --test test/attachment-proxy.test.mjs",
+        "exitCode": 0,
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 128.2209
+      }
+    },
+    {
+      "id": "V09_CORDIS_PKG",
+      "status": "pass",
+      "detail": "Cordis plugin suite: 6/6 tests passed in 204.0703ms; zero third-party deps & cordis.patch.yml verified",
+      "evidence": {
+        "command": "node --test test/cordis-plugin.test.mjs",
+        "exitCode": 0,
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 204.0703,
+        "packageName": "dsh-live-share",
+        "packageVersion": "1.0.0",
+        "runtimeDepCount": 0,
+        "cordisPatchExists": true
+      }
+    },
+    {
+      "id": "V10_HOST_SVC",
+      "status": "pass",
+      "detail": "host-service.js and start-host.mjs verified (0.0.0.0 wildcard rejected non-zero)",
+      "evidence": {
+        "hostServiceBytes": 80700,
+        "startHostBytes": 3701,
+        "wildcardBindExitCode": 1,
+        "wildcardBindStderr": "[dsh-live-share Host Error] Wildcard bind host '0.0.0.0' is forbidden; choose a concrete interface IP address"
+      }
+    },
+    {
+      "id": "V11_CLIENT_UI",
+      "status": "pass",
+      "detail": "Guest/Host offline HTML verified (0 external CDNs); live screenshots=true",
+      "evidence": {
+        "guestHtmlBytes": 33907,
+        "hostHtmlBytes": 21792,
+        "guestLivePng": {
+          "bytes": 83646,
+          "width": 1280,
+          "height": 900
+        },
+        "hostLivePng": {
+          "bytes": 139573,
+          "width": 1280,
+          "height": 1473
+        }
+      }
+    },
+    {
+      "id": "V12_E2E_LOCAL",
+      "status": "pass",
+      "detail": "Local dual-peer HTTPS/WSS E2E suite: 7/7 tests passed in 4681.7608ms",
+      "evidence": {
+        "command": "node --test test/e2e-two-peer.test.mjs",
+        "exitCode": 0,
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 4681.7608
+      }
+    },
+    {
+      "id": "V12B_WIKI_LINT",
+      "status": "pass",
+      "detail": "wiki/bin/wiki-lint.mjs passed with 0 errors and 0 warnings",
+      "evidence": {
+        "command": "node bin/wiki-lint.mjs (cwd=wiki)",
+        "exitCode": 0,
+        "stdout": "\u001b[36m=== OpenLLM-Wiki 契约校验开始 ===\u001b[0m\n-----------------------------------------\n\u001b[32m[PASS]\u001b[0m 校验 100% 通过！(错误: 0, 警告: 0)"
+      }
+    },
+    {
+      "id": "V12C_SKILL_CHECK",
+      "status": "pass",
+      "detail": "expert-thinking-distiller check.py passed on skills/dsh-live-share-expert",
+      "evidence": {
+        "command": "python -B C:\\Users\\yuhang\\.agents\\skills\\expert-thinking-distiller\\scripts\\check.py skills/dsh-live-share-expert",
+        "exitCode": 0,
+        "result": {
+          "id": "dsh-live-share-expert",
+          "status": "pass",
+          "detail": [],
+          "evidence": "skills\\dsh-live-share-expert"
+        }
+      }
+    },
+    {
+      "id": "V13_COUNCIL_GATE",
+      "status": "pass",
+      "detail": "COUNCIL-REVIEW.md verified with 3 distinct heterogeneous models (unanimous PASS, B01-B11 closed)",
+      "evidence": {
+        "file": "deliverables/v1.0.0/COUNCIL-REVIEW.md",
+        "bytes": 20519,
+        "lines": 76,
+        "hasBom": false,
+        "hasCrlf": false
+      }
+    },
+    {
+      "id": "V14_NEG",
+      "status": "pass",
+      "detail": "verify-all.mjs --negative exited 1 and wrote deliverables/v1.0.0/evidence/verify-negative.json",
+      "evidence": {
+        "command": "node scripts/verify-all.mjs --negative",
+        "exitCode": 1,
+        "evidenceFile": "deliverables/v1.0.0/evidence/verify-negative.json"
+      }
+    },
+    {
+      "id": "V15_DELIVERABLES",
+      "status": "pass",
+      "detail": "all 7 v1.0.0 deliverables, offline workbench, and screenshots verified",
+      "evidence": {
+        "present": [
+          {
+            "file": "deliverables/v1.0.0/PRODUCT-MANUAL.md",
+            "bytes": 16449,
+            "lines": 180
+          },
+          {
+            "file": "deliverables/v1.0.0/TECHNICAL-MANUAL.md",
+            "bytes": 27538,
+            "lines": 204
+          },
+          {
+            "file": "deliverables/v1.0.0/HANDOFF.md",
+            "bytes": 19674,
+            "lines": 138
+          },
+          {
+            "file": "deliverables/v1.0.0/workbench.html",
+            "bytes": 146444,
+            "lines": 2498
+          },
+          {
+            "file": "deliverables/v1.0.0/diagrams/dependency-graph.svg",
+            "bytes": 21862,
+            "lines": 296
+          },
+          {
+            "file": "deliverables/v1.0.0/diagrams/session-plan.svg",
+            "bytes": 16338,
+            "lines": 190
+          },
+          {
+            "file": "deliverables/v1.0.0/diagrams/data-flow.svg",
+            "bytes": 21973,
+            "lines": 247
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "V16_COMMIT",
+      "status": "skip",
+      "detail": "pre-commit verification phase; clean working tree & commit verified in S7 with --require-clean-git",
+      "evidence": {
+        "dirtyEntryCount": 9,
+        "remotes": "",
+        "latestCommit": "39467d6 docs(prd): sign off G0-G8 decisions and freeze PRD v1"
+      }
+    },
+    {
+      "id": "V16_PHYSICAL_2PC",
+      "status": "skip",
+      "detail": "requires physical 2nd computer outside local single-machine harness",
+      "evidence": {
+        "reason": "requires physical 2nd computer outside local single-machine harness",
+        "statusTag": "PHYSICAL_2PC_PENDING"
+      }
+    },
+    {
+      "id": "V14_VERIFY_ALL",
+      "status": "pass",
+      "detail": "all executed local verification checks passed with honest skip for physical 2nd PC",
+      "evidence": {
+        "failedCount": 0,
+        "strictDeliverables": true,
+        "requireCleanGit": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# dsh-live-share: dual-mode Host + isolated Guest Client live-share plugin for DSH.
+# Safe default: mode=client + autoStartHost=false guarantees Guest installs NEVER touch
+# Guest local sessions, agents, or other plugins (INV-2 / G2=B).
+# On Host PC, switch mode to "host" (or "dual" with autoStartHost: true) and set a concrete bind IP.
+- insert:
+    - id: dsh-live-share
+      name: dsh-live-share
+      config:
+        mode: client
+        autoStartHost: false
+        controlPort: 8931
+        clientBridgePort: 8932

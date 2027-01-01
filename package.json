@@ -1,0 +1,52 @@
+{
+  "name": "dsh-live-share",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH dual-mode Live Share plugin (Host + isolated Guest Client) with TOFU-TLS, concrete-interface binding, full workspace auto-sync, equal-permission interaction, quarantined Host upload inbox, and atomic kill-switch.",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./protocol": "./src/protocol.js",
+    "./security": "./src/security.js",
+    "./upload-quarantine": "./src/upload-quarantine.js",
+    "./attachment-proxy": "./src/attachment-proxy.js",
+    "./host-service": "./src/host-service.js",
+    "./client-bridge": "./src/client-bridge.js",
+    "./guest-dialog-html": "./src/guest-dialog-html.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "PRD.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:unit": "node --test test/protocol.test.mjs test/security.test.mjs test/upload-quarantine.test.mjs test/attachment-proxy.test.mjs",
+    "test:e2e": "node --test test/e2e-two-peer.test.mjs test/cordis-plugin.test.mjs",
+    "start:host": "node scripts/start-host.mjs",
+    "start:guest": "node scripts/start-guest.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

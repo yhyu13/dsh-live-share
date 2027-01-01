@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680" role="img" aria-labelledby="sp-title sp-desc">
+  <title id="sp-title">dsh-live-share v1.0.0 — 波次并行编排时间线（Wave 1 → Wave 2 → Wave 3 → Field）</title>
+  <desc id="sp-desc">展示 Zerg 多智能体波次并行编排计划：Wave 1（S0+S1+S2+S3）、Wave 2（S4 3-Model Council + S5 verifier + S6 docs + S7 workbench）、Wave 3（缺陷修复 + Round 2 收敛 + 本地提交）与 Field（物理 PC-A + PC-B 现场验收）。</desc>
+  <defs>
+    <marker id="sp-arr-olive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3F6B43"/>
+    </marker>
+    <marker id="sp-arr-clay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97757"/>
+    </marker>
+    <marker id="sp-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2D5F8B"/>
+    </marker>
+    <style>
+      .sans { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .serif { font-family: ui-serif, Georgia, "Times New Roman", "Microsoft YaHei", serif; }
+      .mono { font-family: ui-monospace, "SF Mono", Consolas, Menlo, "Microsoft YaHei", "PingFang SC", monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1400" height="680" fill="#FAF9F5"/>
+
+  <!-- Header -->
+  <text x="36" y="38" class="mono" font-size="11" letter-spacing="1.4" fill="#87867F">DSH-LIVE-SHARE V1.0.0 · ZERG PARALLEL SESSION SCHEDULE</text>
+  <text x="36" y="70" class="serif" font-size="25" font-weight="600" fill="#141413">波次并行编排时间线（Wave 1 → Wave 2 → Wave 3 → 物理双机 Field）</text>
+  <rect x="1008" y="28" width="356" height="44" rx="10" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1.5"/>
+  <text x="1026" y="47" class="mono" font-size="11.5" font-weight="700" fill="#141413">MAX PARALLELISM: 4 LANES &lt;= 4</text>
+  <text x="1026" y="63" class="sans" font-size="11" fill="#5C5B55">独占文件写锁 · git 归属 scout-repo · 3 次失败即停</text>
+  <line x1="36" y1="88" x2="1364" y2="88" stroke="#E3DACC" stroke-width="1.5"/>
+
+  <!-- ==================== WAVE 1 COLUMN ==================== -->
+  <rect x="36" y="106" width="318" height="476" rx="14" fill="#FFFFFF" stroke="#3F6B43" stroke-width="1.8"/>
+  <rect x="36" y="106" width="318" height="42" rx="14" fill="#EEF5EE"/>
+  <rect x="36" y="134" width="318" height="14" fill="#EEF5EE"/>
+  <line x1="36" y1="148" x2="354" y2="148" stroke="#C6DCC8" stroke-width="1"/>
+  <text x="50" y="126" class="mono" font-size="11.5" font-weight="700" fill="#2D5331">WAVE 1 · 底座与核心实现</text>
+  <text x="50" y="142" class="sans" font-size="10.5" fill="#3F6B43">S0 + S1 + S2 + S3 · 已完成 4/4 ✓</text>
+
+  <!-- W1 Lane 1 -->
+  <rect x="50" y="162" width="290" height="90" rx="9" fill="#FAF9F5" stroke="#C6DCC8" stroke-width="1.3"/>
+  <rect x="50" y="162" width="6" height="90" rx="3" fill="#3F6B43"/>
+  <text x="66" y="182" class="mono" font-size="11" font-weight="700" fill="#141413">S0 · scout-repo [T01–T02]</text>
+  <text x="66" y="200" class="sans" font-size="11" fill="#3D3D3A">建分支 feat/spec-001 + 北极星核查</text>
+  <text x="66" y="218" class="sans" font-size="10.5" fill="#5C5B55">DSH Cordis/Client API + NIC 只读探针</text>
+  <text x="66" y="238" class="mono" font-size="10" fill="#3F6B43">✓ #20 · V01/V02 PASS · APIPA 捕获</text>
+
+  <!-- W1 Lane 2 -->
+  <rect x="50" y="264" width="290" height="90" rx="9" fill="#FAF9F5" stroke="#C6DCC8" stroke-width="1.3"/>
+  <rect x="50" y="264" width="6" height="90" rx="3" fill="#3F6B43"/>
+  <text x="66" y="284" class="mono" font-size="11" font-weight="700" fill="#141413">S1 · spec-architect [T03–T04]</text>
+  <text x="66" y="302" class="sans" font-size="11" fill="#3D3D3A">SpecKit 5 件套（prompt-pro/spec/plan）</text>
+  <text x="66" y="320" class="sans" font-size="10.5" fill="#5C5B55">锁定冻结模块契约 + FR/AC/FC 矩阵</text>
+  <text x="66" y="340" class="mono" font-size="10" fill="#3F6B43">✓ #21 · V03/V04 PASS · 46/46 链接</text>
+
+  <!-- W1 Lane 3 -->
+  <rect x="50" y="366" width="290" height="90" rx="9" fill="#FAF9F5" stroke="#C6DCC8" stroke-width="1.3"/>
+  <rect x="50" y="366" width="6" height="90" rx="3" fill="#3F6B43"/>
+  <text x="66" y="386" class="mono" font-size="11" font-weight="700" fill="#141413">S2 · core-proto-sec [T05–T08]</text>
+  <text x="66" y="404" class="sans" font-size="11" fill="#3D3D3A">protocol / security / quarantine / proxy</text>
+  <text x="66" y="422" class="sans" font-size="10.5" fill="#5C5B55">纯 Node 22 DER TLS + 7 防线 + 背压</text>
+  <text x="66" y="442" class="mono" font-size="10" fill="#3F6B43">✓ #22 · V05–V08 PASS · 20/20 (440ms)</text>
+
+  <!-- W1 Lane 4 -->
+  <rect x="50" y="468" width="290" height="96" rx="9" fill="#FAF9F5" stroke="#C6DCC8" stroke-width="1.3"/>
+  <rect x="50" y="468" width="6" height="96" rx="3" fill="#3F6B43"/>
+  <text x="66" y="488" class="mono" font-size="11" font-weight="700" fill="#141413">S3 · runtime-host-client [T09–T12]</text>
+  <text x="66" y="506" class="sans" font-size="11" fill="#3D3D3A">HostService + ClientBridge + 双 UI</text>
+  <text x="66" y="524" class="sans" font-size="10.5" fill="#5C5B55">Cordis 零插件 client.js + 双进程 E2E</text>
+  <text x="66" y="546" class="mono" font-size="10" fill="#3F6B43">✓ #23 · V09–V12 PASS · 32/32 (3.93s)</text>
+
+  <!-- Wave 1 -> Wave 2 Arrow -->
+  <path d="M 354 344 L 382 344" fill="none" stroke="#3F6B43" stroke-width="2.5" marker-end="url(#sp-arr-olive)"/>
+
+  <!-- ==================== WAVE 2 COLUMN ==================== -->
+  <rect x="386" y="106" width="358" height="476" rx="14" fill="#FFFFFF" stroke="#D97757" stroke-width="2"/>
+  <rect x="386" y="106" width="358" height="42" rx="14" fill="#FDF1EC"/>
+  <rect x="386" y="134" width="358" height="14" fill="#FDF1EC"/>
+  <line x1="386" y1="148" x2="744" y2="148" stroke="#F0CFC1" stroke-width="1"/>
+  <text x="400" y="126" class="mono" font-size="11.5" font-weight="700" fill="#9E482C">WAVE 2 · 会审、验收与交付并行</text>
+  <text x="400" y="142" class="sans" font-size="10.5" fill="#D97757">S4 [3-Council] + S5 + S6 + S7 · 进行中 4/4 ◐</text>
+
+  <!-- W2 Lane 1: S4 -->
+  <rect x="400" y="162" width="330" height="90" rx="9" fill="#FAF9F5" stroke="#F0CFC1" stroke-width="1.3"/>
+  <rect x="400" y="162" width="6" height="90" rx="3" fill="#D97757"/>
+  <text x="416" y="182" class="mono" font-size="11" font-weight="700" fill="#141413">S4 · 3-Model Council [T13 · V13]</text>
+  <text x="416" y="200" class="mono" font-size="10" fill="#9E482C">Seat1: Opus 5.5 · Seat2: Sonnet 5.5 · Seat3: Hydrogen</text>
+  <text x="416" y="218" class="sans" font-size="10.5" fill="#5C5B55">Round 1 互不可见盲审：安全 / 协议背压 / Spec 忠实度</text>
+  <text x="416" y="238" class="mono" font-size="10" fill="#D97757">◐ ACTIVE · 产出 BLOCKER / NON-BLOCKER 清单</text>
+
+  <!-- W2 Lane 2: S5 -->
+  <rect x="400" y="264" width="330" height="90" rx="9" fill="#FAF9F5" stroke="#F0CFC1" stroke-width="1.3"/>
+  <rect x="400" y="264" width="6" height="90" rx="3" fill="#D97757"/>
+  <text x="416" y="284" class="mono" font-size="11" font-weight="700" fill="#141413">S5 · verifier [T14 · V14 + V14_NEG]</text>
+  <text x="416" y="302" class="sans" font-size="11" fill="#3D3D3A">verify-all.mjs + wiki-lint + expert check.py</text>
+  <text x="416" y="320" class="sans" font-size="10.5" fill="#5C5B55">Playwright 驱动真实 Host/Guest UI 配对/上传/急停</text>
+  <text x="416" y="340" class="mono" font-size="10" fill="#D97757">◐ ACTIVE · 含 --negative 阴性退出码证明</text>
+
+  <!-- W2 Lane 3: S6 -->
+  <rect x="400" y="366" width="330" height="90" rx="9" fill="#FAF9F5" stroke="#F0CFC1" stroke-width="1.3"/>
+  <rect x="400" y="366" width="6" height="90" rx="3" fill="#D97757"/>
+  <text x="416" y="386" class="mono" font-size="11" font-weight="700" fill="#141413">S6 · docs-manuals [T15a · V15]</text>
+  <text x="416" y="404" class="sans" font-size="11" fill="#3D3D3A">PRODUCT-MANUAL + TECHNICAL-MANUAL</text>
+  <text x="416" y="422" class="sans" font-size="10.5" fill="#5C5B55">HANDOFF.md + COUNCIL-REVIEW.md（可点击链接）</text>
+  <text x="416" y="442" class="mono" font-size="10" fill="#D97757">◐ ACTIVE · 不可变 deliverables/v1.0.0/</text>
+
+  <!-- W2 Lane 4: S7 -->
+  <rect x="400" y="468" width="330" height="96" rx="9" fill="#EDF3F8" stroke="#2D5F8B" stroke-width="1.4"/>
+  <rect x="400" y="468" width="6" height="96" rx="3" fill="#2D5F8B"/>
+  <text x="416" y="488" class="mono" font-size="11" font-weight="700" fill="#141413">S7 · workbench-builder [T15b · V15]</text>
+  <text x="416" y="506" class="sans" font-size="11" fill="#3D3D3A">离线单文件 workbench.html（6 交互面板 · 0 外链）</text>
+  <text x="416" y="524" class="sans" font-size="10.5" fill="#5C5B55">3 张独立矢量图（DAG / Wave / Data-Flow）</text>
+  <text x="416" y="546" class="mono" font-size="10" fill="#2D5F8B">◆ PHASE A DONE · 待 Phase B 回填 R2/终验</text>
+
+  <!-- Wave 2 -> Wave 3 Arrow -->
+  <path d="M 744 344 L 772 344" fill="none" stroke="#D97757" stroke-width="2.5" marker-end="url(#sp-arr-clay)"/>
+
+  <!-- ==================== WAVE 3 COLUMN ==================== -->
+  <rect x="776" y="106" width="298" height="476" rx="14" fill="#FFFFFF" stroke="#2D5F8B" stroke-width="1.8"/>
+  <rect x="776" y="106" width="298" height="42" rx="14" fill="#EDF3F8"/>
+  <rect x="776" y="134" width="298" height="14" fill="#EDF3F8"/>
+  <line x1="776" y1="148" x2="1074" y2="148" stroke="#C5D8E8" stroke-width="1"/>
+  <text x="790" y="126" class="mono" font-size="11.5" font-weight="700" fill="#21496B">WAVE 3 · 修复、R2 与提交</text>
+  <text x="790" y="142" class="sans" font-size="10.5" fill="#2D5F8B">Fixes + Round-2 + Commit · 待触发 ◇</text>
+
+  <rect x="790" y="162" width="270" height="90" rx="9" fill="#FAF9F5" stroke="#C5D8E8" stroke-width="1.2"/>
+  <text x="804" y="182" class="mono" font-size="11" font-weight="700" fill="#21496B">STEP 3.1 · 缺陷定向修复</text>
+  <text x="804" y="202" class="sans" font-size="11" fill="#3D3D3A">由原代码作者（S2/S3）逐项修复</text>
+  <text x="804" y="220" class="sans" font-size="10.5" fill="#5C5B55">R1 实证 Blocker 并补回归单测</text>
+  <text x="804" y="238" class="mono" font-size="10" fill="#5C5B55">单次单点改动 · 不跨写锁越界</text>
+
+  <rect x="790" y="264" width="270" height="90" rx="9" fill="#FAF9F5" stroke="#C5D8E8" stroke-width="1.2"/>
+  <text x="804" y="284" class="mono" font-size="11" font-weight="700" fill="#21496B">STEP 3.2 · Council Round 2</text>
+  <text x="804" y="304" class="sans" font-size="11" fill="#3D3D3A">三席针对同一批 Blocker 逐条对账</text>
+  <text x="804" y="322" class="sans" font-size="10.5" fill="#5C5B55">答复：已解决 / 拒绝附理由 / 未解决</text>
+  <text x="804" y="340" class="mono" font-size="10" fill="#2D5F8B">规则：1 条可复现反例压倒 2:1 投票</text>
+
+  <rect x="790" y="366" width="270" height="90" rx="9" fill="#FAF9F5" stroke="#C5D8E8" stroke-width="1.2"/>
+  <text x="804" y="386" class="mono" font-size="11" font-weight="700" fill="#21496B">STEP 3.3 · Phase B 终验同步</text>
+  <text x="804" y="406" class="sans" font-size="11" fill="#3D3D3A">S5 重跑总验收 + Workbench 390px 截图</text>
+  <text x="804" y="424" class="sans" font-size="10.5" fill="#5C5B55">S5 导出 SVG 光栅图；S6/S7 回填终值</text>
+  <text x="804" y="442" class="mono" font-size="10" fill="#5C5B55">evidence/verify-all.json 全绿归档</text>
+
+  <rect x="790" y="468" width="270" height="96" rx="9" fill="#FAF9F5" stroke="#2D5F8B" stroke-width="1.4"/>
+  <text x="804" y="488" class="mono" font-size="11" font-weight="700" fill="#21496B">STEP 3.4 · T16a 干净提交</text>
+  <text x="804" y="508" class="sans" font-size="11" fill="#3D3D3A">scout-repo 核验零临时文件并提交</text>
+  <text x="804" y="526" class="mono" font-size="10" fill="#5C5B55">分支: feat/spec-001-live-share-v1</text>
+  <text x="804" y="546" class="mono" font-size="10" fill="#2D5F8B">V16_COMMIT · main 保持 d0cc491 · 禁 push</text>
+
+  <!-- Vertical Local / Physical 2PC Honesty Gate -->
+  <line x1="1093" y1="98" x2="1093" y2="592" stroke="#B04A3F" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <path d="M 1074 344 L 1108 344" fill="none" stroke="#2D5F8B" stroke-width="2.5" marker-end="url(#sp-arr-blue)"/>
+
+  <!-- ==================== FIELD COLUMN ==================== -->
+  <rect x="1112" y="106" width="252" height="476" rx="14" fill="#FBEFEE" stroke="#B04A3F" stroke-width="2" stroke-dasharray="8 4"/>
+  <rect x="1112" y="106" width="252" height="42" rx="14" fill="#F6DFDC"/>
+  <rect x="1112" y="134" width="252" height="14" fill="#F6DFDC"/>
+  <line x1="1112" y1="148" x2="1364" y2="148" stroke="#E4B8B2" stroke-width="1"/>
+  <text x="1126" y="126" class="mono" font-size="11.5" font-weight="700" fill="#8C352C">FIELD · 物理双机实测</text>
+  <text x="1126" y="142" class="sans" font-size="10.5" fill="#B04A3F">PC-A + PC-B · PHYSICAL_2PC_PENDING</text>
+
+  <rect x="1126" y="162" width="224" height="186" rx="10" fill="#FFFFFF" stroke="#E4B8B2" stroke-width="1.3"/>
+  <text x="1140" y="184" class="mono" font-size="11" font-weight="700" fill="#8C352C">真实双机启动命令</text>
+  <text x="1140" y="206" class="sans" font-size="11" font-weight="600" fill="#141413">PC-A（Host 发起端）</text>
+  <text x="1140" y="224" class="mono" font-size="9.5" fill="#5C5B55">node scripts/start-host.mjs</text>
+  <text x="1140" y="240" class="mono" font-size="9.5" fill="#5C5B55">  --host 192.168.1.80</text>
+  <text x="1140" y="266" class="sans" font-size="11" font-weight="600" fill="#141413">PC-B（Guest 接入端）</text>
+  <text x="1140" y="284" class="mono" font-size="9.5" fill="#5C5B55">node scripts/start-guest.mjs</text>
+  <text x="1140" y="300" class="mono" font-size="9.5" fill="#5C5B55">  --pair dshls://v1/...</text>
+  <text x="1140" y="328" class="sans" font-size="10.5" fill="#B04A3F">前置：激活 Tailscale 100.64.x</text>
+
+  <rect x="1126" y="364" width="224" height="200" rx="10" fill="#FFFFFF" stroke="#E4B8B2" stroke-width="1.3"/>
+  <text x="1140" y="386" class="mono" font-size="11" font-weight="700" fill="#8C352C">T16b · V16_PHYSICAL_2PC</text>
+  <text x="1140" y="408" class="sans" font-size="11" fill="#3D3D3A">· AC-01 Guest 真实他插件 0 触发</text>
+  <text x="1140" y="428" class="sans" font-size="11" fill="#3D3D3A">· AC-02 LAN+WireGuard P95≤500ms</text>
+  <text x="1140" y="448" class="sans" font-size="11" fill="#3D3D3A">· AC-03/04 跨机并发与打断一致</text>
+  <text x="1140" y="468" class="sans" font-size="11" fill="#3D3D3A">· AC-05 真实截图/文档落盘 Host</text>
+  <text x="1140" y="488" class="sans" font-size="11" fill="#3D3D3A">· AC-06 断网 10s ≤5s 无损补洞</text>
+  <text x="1140" y="508" class="sans" font-size="11" fill="#3D3D3A">· AC-07/08 第三机与恶意样本 0 漏</text>
+  <text x="1140" y="528" class="sans" font-size="11" fill="#3D3D3A">· AC-09 红钮急停 ≤1s 强断屏幕</text>
+  <text x="1140" y="552" class="mono" font-size="10" font-weight="700" fill="#B04A3F">当前：0/9 现场签收（绝不虚报）</text>
+
+  <!-- Footer Concurrency & Governance Strip -->
+  <rect x="36" y="604" width="1328" height="54" rx="10" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1.2"/>
+  <text x="54" y="626" class="mono" font-size="11" font-weight="700" fill="#141413">进度与双轨口径分账（Before -&gt; After Phase A）：</text>
+  <text x="54" y="646" class="sans" font-size="11.5" fill="#5C5B55">交付完成度 0% → 75%（12/16 已闭环，3 项 Wave 2 并行，1 项 Wave 3/真机）  |  本机验收 0% → 70.6%（12/17 绿）  |  物理两机 0%（待现场执行）</text>
+  <rect x="1144" y="615" width="204" height="32" rx="8" fill="#FBEFEE" stroke="#E4B8B2" stroke-width="1"/>
+  <text x="1246" y="635" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#B04A3F">LOCAL ≠ PHYSICAL 2-PC</text>
+</svg>

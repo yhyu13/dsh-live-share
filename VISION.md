@@ -1,8 +1,8 @@
 # dsh-live-share 愿景与架构边界（VISION）
 
-> 文档状态：Pre-PRD 愿景对齐稿（尚未冻结 PRD，不得跳过决策直接进入插件编码）
+> 文档状态：愿景已对齐，且 `G0–G8` 已于 `2026-12-26` 全部签字冻结（正式产品需求见 [PRD.md](./PRD.md)）
 > 插件定位：独立、正交、可组合的 DeepSeek Harness（DSH）插件 `dsh-live-share`
-> 配套决策清单：所有未决产品与安全选项见 [USER_DECISIONS.md](./USER_DECISIONS.md)（`G0–G8`，全部为 `PENDING` 待拍板状态）
+> 配套决策清单：[USER_DECISIONS.md](./USER_DECISIONS.md)（`G0–G8` 均已 `SIGNED_OFF`）
 
 ---
 
@@ -211,27 +211,27 @@ flowchart TD
 
 只在一台机器开两个窗口、或在两台电脑上发通一句「hello」，都*不算*验收完成。未来进入实现并交付前，必须在两台真实电脑（Host + Guest）上用可复现的实测证据验证以下六项北极星判据（具体量化指标由 `G8` 拍板锁定）：
 
-1. *零插件隔离判据*：Guest 电脑不安装 `dsh-live-share`、不携带 Guest 本地插件与模型密钥，仍可顺利加入并完成多轮对话；Host 运行日志确认未加载任何 Guest 插件。
+1. *零插件隔离判据*：Guest 电脑仅安装 `dsh-live-share`（Client 模式），不加载、不触发 Guest 本机任何其他插件、本地 Agent 与模型密钥，即可顺利加入并完成多轮对话；Host 与 Guest 运行日志确认零其他本地插件介入。
 2. *权威一致性判据*：Host 与 Guest 交替发言及近同时并发发言时，两端最终展示的消息序列、角色徽章与流式补全结果完全一致，无丢消息、无乱序、无重发重复。
 3. *权限边界与一键急停判据*：未持有有效凭证的第三设备或篡改凭证的请求被明确拒绝；Guest 发起超出 `G3` 拍板档位的操作（如未授权文件写入或 shell 执行）被拦截或按规则阻断待审批；Host 触发一键停止共享或踢出后，Guest 立即断连且后续所有请求均被拒绝。
 4. *断线恢复判据*：在 Host 持续流式输出期间切断 Guest 网络，恢复连接后 Guest 按 `last-seq` 自动补齐断网期间遗漏的全部事件，历史记录无回退、无重复段。
 5. *共享范围与附件越权防护判据*：处于 `G4` 授权范围之外的历史会话与本地文件对 Guest 不可见；特别验证针对 `session/attachment` 的访问隔离，确保 Guest 无法借已授权会话越权读取 Host 其他会话的附件。
 6. *多模态与文件隔离判据（纳入交付范围时必验）*：合法图片与文件可正确送达 Host 隔离收件箱并在两端对话中按规则呈现；超限文件、非法类型、路径穿越（`../`）与符号链接尝试均被拒绝，且 Host 的 workspace 源码目录保持零写入。
 
-### 待用户拍板索引（`G0–G8`）
+### 用户拍板索引（`G0–G8` · 已于 2026-12-26 全部签字冻结）
 
-以下九项关键决策全部处于 *未决状态*，本愿景文档刻意不替用户选边；请前往 [USER_DECISIONS.md](./USER_DECISIONS.md) 审阅完整权衡、反例与推荐选项，并给出你的明确拍板。
+以下九项关键决策已于 `2026-12-26` 在 [USER_DECISIONS.md](./USER_DECISIONS.md) 完成签字并沉淀为冻结版 [PRD.md](./PRD.md)：
 
-| 闸门 | 议题 | 原始愿景诉求 vs 架构/安全张力 | 当前状态 | 拍板入口 |
+| 闸门 | 议题 | 最终拍板结论 | 当前状态 | 详细依据 |
 |---|---|---|---|---|
-| `G0` | 技术路线 | 自研 Host 插件与 Guest 端、核实后薄封装官方 liveshare、或基于社区项目改造之间的控制力与维护成本权衡 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G1` | 两机网络连接方式 | 局域网/组网直连的零后端低风险 vs 跨公网随时互联需维护独立中继的运维与隐私成本 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G2` | Guest 纯对话框形态 | 「另一台设备的 DSH」既可由浏览器打开极简 DSH 对话页（天然零插件），也可由 DSH 桌面端以轻量受控模式接入或独立轻量窗口承载 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G3` | Guest 触发 Host 的权限边界 | 「直接会话」的流畅度 vs Guest 文本进入 Host Agent 后可能触发本机写文件、跑 shell 等高危工具的爆破半径 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G4` | workspace 自动共享的隐私边界 | 「自动 share workspace 下所有 session」的零操作便利 vs 历史会话中可能残留的本地路径、日志与密钥意外暴露风险 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G5` | 双端并发发言仲裁 | Host 单一权威下的先进先出排队稳定性 vs 双方随时强行打断当前生成的即时控制欲 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G6` | 多模态与文件上传落盘规则 | 多模态与文件输入诉求 vs 物理隔离目录、单文件限额、白名单校验、工具读取权与断开清理策略 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G7` | 配对鉴权、加密、重连与急停 | 两机快捷接入体验 vs 一次性配对码/加密传输、断线 `last-seq` 恢复与一键急停的最低安全底线 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
-| `G8` | v1 发布节奏与两机量化验收门槛 | 一次性交付完整多模态 vs 首版文本闭环先行，以及两机延迟、重连耗时、并发与安全拒绝的可度量验收门槛 | `PENDING` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G0` | 技术路线 | `A`：完全自研 `dsh-live-share` 一体插件（Host + Client 双模式） | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G1` | 两机网络连接方式 | `A（增强）`：局域网直连 + Tailscale/ZeroTier 组网直连，发起者设备直接当唯一入口/中继 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G2` | Guest 纯对话框形态 | `B（插件独立 Client 面板）`：须装本插件以 Client 模式接入，仅开独立远端对话面板，不触碰 Guest 其他插件 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G3` | Guest 触发 Host 的权限边界 | `A（同等权限）`：Guest 与 Host 同等权限，配以强加密配对、常驻警示与一键急停兜底 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G4` | workspace 自动共享的隐私边界 | `A（全量自动，脱敏归 DSH）`：自动共享当前 workspace 全部历史与新建 session；附件代理严限当前 workspace 内 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G5` | 双端并发发言仲裁 | `B（透传原生 DSH）`：双方自由发言与打断交由 Host 原生 DSH 处理，插件仅保 `clientMsgId` 幂等防重发 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G6` | 多模态与文件上传落盘规则 | `C（全部输出并保留在 Host）`：统一落盘保留于 Host `<workspace>/.dsh-live-inbox/<sessionId>/`，强制路径/符号链接/像素防爆底线 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G7` | 配对鉴权、加密、重连与急停 | `A（最开放但是安全）`：256-bit 一次性配对串 + 设备密钥无感重连 + TOFU TLS / WireGuard + `last-seq` 补洞 + 原子一键急停 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
+| `G8` | v1 发布节奏与两机量化验收门槛 | `B（一次性交付完整多模态）`：`v1` 一次含文本与多模态文件，按两台真实电脑跑完量化与安全负向验收 | `SIGNED_OFF` | [USER_DECISIONS.md](./USER_DECISIONS.md) |
 
-> 协同入口：仓库概览见 [README.md](./README.md)；请先在 [USER_DECISIONS.md](./USER_DECISIONS.md) 完成 `G0–G8` 拍板，再冻结 PRD 与技术规划。
+> 协同入口：仓库概览见 [README.md](./README.md)；正式冻结需求见 [PRD.md](./PRD.md)。

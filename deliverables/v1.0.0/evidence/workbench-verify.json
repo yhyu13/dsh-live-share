@@ -1,0 +1,239 @@
+{
+  "mode": "full",
+  "generatedAt": "2026-12-25T17:35:10Z",
+  "summary": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "total": 13
+  },
+  "artifacts": {
+    "guest_dialog_live": {
+      "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\evidence\\guest-dialog-live.png",
+      "bytes": 83646,
+      "width": 1280,
+      "height": 900
+    },
+    "host_control_live": {
+      "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\evidence\\host-control-live.png",
+      "bytes": 139573,
+      "width": 1280,
+      "height": 1473
+    },
+    "workbench_desktop": {
+      "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\evidence\\workbench-desktop.png",
+      "bytes": 1411055,
+      "width": 1280,
+      "height": 8378
+    },
+    "workbench_mobile": {
+      "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\evidence\\workbench-mobile.png",
+      "bytes": 1206695,
+      "width": 428,
+      "height": 17105
+    },
+    "dependency-graph_png": {
+      "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\diagrams\\dependency-graph.png",
+      "bytes": 157239,
+      "width": 1400,
+      "height": 780
+    },
+    "session-plan_png": {
+      "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\diagrams\\session-plan.png",
+      "bytes": 178804,
+      "width": 1400,
+      "height": 680
+    },
+    "data-flow_png": {
+      "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\diagrams\\data-flow.png",
+      "bytes": 226289,
+      "width": 1400,
+      "height": 780
+    }
+  },
+  "checks": [
+    {
+      "id": "PW_HOST_WARNING_BANNER",
+      "status": "pass",
+      "detail": "Host Control UI displays visible equal-permission warning banner",
+      "evidence": {
+        "bannerSnippet": "同等权限共享待命\n已配对 Guest 设备与本机享有同等会话与工具触发权限（可读写工作区、执行命令与调用 Host 已装插件）。\n0 条活跃连接"
+      }
+    },
+    {
+      "id": "PW_HOST_PAIRING_STRING",
+      "status": "pass",
+      "detail": "Host Control UI generated live 256-bit dshls://v1/ pairing string",
+      "evidence": {
+        "prefix": "dshls://v1/eyJ2IjoxLCJoI",
+        "length": 327
+      }
+    },
+    {
+      "id": "PW_GUEST_PAIR_AND_SYNC",
+      "status": "pass",
+      "detail": "Guest UI paired via TOFU-TLS and auto-synced historical workspace sessions",
+      "evidence": {
+        "sessionCount": 2,
+        "titles": [
+          "历史架构评审会话",
+          "跨机多模态联调"
+        ]
+      }
+    },
+    {
+      "id": "PW_GUEST_MULTIMODAL_AND_STREAM",
+      "status": "pass",
+      "detail": "Guest uploaded PNG+TXT via UI, rendered [Guest] badge + live image preview + assistant reply, and persisted in Host .dsh-live-inbox",
+      "evidence": {
+        "persistedCount": 2,
+        "persistedNames": [
+          "5cda466d-58c6-4de9-be81-d2ce078a57ef.txt",
+          "e2ef72e9-e814-47df-9c32-19d28b351b4a.png"
+        ],
+        "persistedBytes": [
+          44,
+          397
+        ],
+        "workspaceSourceUntouched": true
+      }
+    },
+    {
+      "id": "PW_GUEST_MOBILE_390",
+      "status": "pass",
+      "detail": "Guest Pure Chat Dialog has no horizontal overflow at 390x844",
+      "evidence": {
+        "overflowPx": 0
+      }
+    },
+    {
+      "id": "PW_HOST_LAYOUT_AND_QR",
+      "status": "pass",
+      "detail": "Host Control UI overflow desktop=0px, mobile=0px (<=1px); offline pairing QR SVG=True",
+      "evidence": {
+        "desktopOverflowPx": 0,
+        "mobileOverflowPx": 0,
+        "hasPairingQrSvg": true
+      }
+    },
+    {
+      "id": "PW_KILL_SWITCH_LIVE_UI",
+      "status": "pass",
+      "detail": "Host Emergency Stop disconnected Guest UI in 124.1 ms (<= 2000 ms)",
+      "evidence": {
+        "elapsedMs": 124.1,
+        "hostKillText": "急停完成：吊销 1 台设备，强杀 1 条连接 / 0 条上传流，耗时 1.342 ms。"
+      }
+    },
+    {
+      "id": "PW_LIVE_UI_ZERO_ERRORS",
+      "status": "pass",
+      "detail": "Zero uncaught pageerror or console.error on Host & Guest UIs",
+      "evidence": {
+        "hostPageErrors": [],
+        "guestPageErrors": [],
+        "hostConsoleErrors": [],
+        "guestConsoleErrors": []
+      }
+    },
+    {
+      "id": "PW_WORKBENCH_OFFLINE",
+      "status": "pass",
+      "detail": "workbench.html has 1 inline <style>, 1 inline <script>, 0 external links/CDNs",
+      "evidence": {
+        "bytes": 146444,
+        "lines": 2497
+      }
+    },
+    {
+      "id": "PW_WORKBENCH_HOOK",
+      "status": "pass",
+      "detail": "workbench.html exposes window.__WORKBENCH__ API and checkZeroExternal().ok === true",
+      "evidence": {
+        "hasHook": true,
+        "zeroExternal": {
+          "ok": true,
+          "externalLinks": [],
+          "styleTags": 1,
+          "scriptTags": 1
+        },
+        "summary": {
+          "version": "1.0.0-final",
+          "deliveryPct": 96.9,
+          "localAcceptPct": 100,
+          "overallAcceptPct": 93.8,
+          "physical2PcPct": 0,
+          "tasksTotal": 16,
+          "tasksDone": 15,
+          "openBlockers": 0,
+          "councilPassCount": 3,
+          "activeFilter": "all",
+          "selectedTask": "T12",
+          "dagView": "dag",
+          "selectedWave": "all",
+          "selectedSession": "S7",
+          "selectedBoundary": "INV-2",
+          "theme": "light"
+        }
+      }
+    },
+    {
+      "id": "PW_WORKBENCH_MOBILE_390",
+      "status": "pass",
+      "detail": "workbench.html overflow desktop=0px, dark=0px, mobile 390x844=0px (<= 1px)",
+      "evidence": {
+        "desktopOverflowPx": 0,
+        "darkOverflowPx": 0,
+        "overflowPx": 0,
+        "interactedButtons": [
+          ".waffle-cell:T01 · S0✓特性分支与北极星对照V01_GIT_N",
+          "[data-session]:S0 · scout-repo ✓ T01 · V01_",
+          "[data-boundary]:INV-1 · Host 单一写入真相",
+          "theme-dark:overflow=0"
+        ]
+      }
+    },
+    {
+      "id": "PW_WORKBENCH_ZERO_ERRORS",
+      "status": "pass",
+      "detail": "Zero pageerror or console.error in workbench.html",
+      "evidence": {
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    {
+      "id": "PW_DIAGRAMS_RASTERIZED",
+      "status": "pass",
+      "detail": "Rasterized all 3 standalone SVG diagrams to PNG under deliverables/v1.0.0/diagrams/",
+      "evidence": {
+        "diagrams": [
+          {
+            "svg": "dependency-graph.svg",
+            "ok": true,
+            "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\diagrams\\dependency-graph.png",
+            "bytes": 157239,
+            "width": 1400,
+            "height": 780
+          },
+          {
+            "svg": "session-plan.svg",
+            "ok": true,
+            "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\diagrams\\session-plan.png",
+            "bytes": 178804,
+            "width": 1400,
+            "height": 680
+          },
+          {
+            "svg": "data-flow.svg",
+            "ok": true,
+            "path": "c:\\Git-repo-AI\\6_Dev\\DSH_Plugin\\dsh-live-share\\deliverables\\v1.0.0\\diagrams\\data-flow.png",
+            "bytes": 226289,
+            "width": 1400,
+            "height": 780
+          }
+        ]
+      }
+    }
+  ]
+}
